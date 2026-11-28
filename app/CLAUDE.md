@@ -53,6 +53,20 @@ The look is currently an electronics bench.
 - Don't reuse short class names across components (`.left` once collided with `.actions.left`).
 - The app uses real URLs, so the server must fall back to `index.html` (see README).
 
+## Architecture
+- Any repo with more than one component, a backend, or other users gets an ARCHITECTURE.md (docs/ARCHITECTURE.md): purpose, components, data flow, where data is stored, external services, key decisions.
+- Read ARCHITECTURE.md (docs/ARCHITECTURE.md) before making changes; update it when the design changes.
+- An architecture diagram in that file is highly suggested, not mandatory. Mermaid is the default, because it renders on GitHub. Use Structurizr and the C4 model, as `docs/architecture/workspace.dsl`, only when the system spans several deployables or services and needs more than one zoom level (context, then containers, then components). Mermaid stays the default.
+- When a change adds a service, component, data store, or integration, or it changes deployment or a major data flow, update that diagram in the same change where practical.
+- Keep the diagram short and complete: every major component, the boundaries (frontend, backend, workers, devices, external services, the hosting and auth edge), and the key data flows. No class-level detail.
+
+## Security
+- Never commit secrets, API keys, tokens, passwords or .env files. Read them from environment variables.
+- Every repo has a .gitignore covering .env*, keystores, *.pem and credentials files, and a .env.example with dummy values.
+- Every non-public route checks auth. Validate all input. Use parameterized queries.
+- Before adding a dependency, say why it's needed.
+- Flag any security risk you notice, even outside the task.
+
 ## Roadmap
 
 1. Signal redesign (see the owner decision above). Also fix: Overview says "things" (units) while Items says "items"; Timeline hides ended warranties until you scroll left; Items search placeholder is clipped; the "Bought" column header has no matching date; copy that says data stays in this browser must change once sync exists.
