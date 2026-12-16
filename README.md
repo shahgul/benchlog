@@ -16,3 +16,12 @@ cd app
 npm install
 npm run dev
 ```
+
+
+## Planned AI Integration
+
+- **Planned features (not yet implemented):**
+  - **Invoice/receipt auto-fill** — extract hardware model, serial/SKU, purchase date, price, and warranty expiry from uploaded invoices as a draft to confirm.
+  - **Build & upgrade Q&A** — compatibility and bottleneck checks grounded in the tracked `pc-build/` parts and inventory.
+- **Provider & guardrails:** Use an OpenAI-compatible backend/proxy (`AI_BASE_URL`, `AI_API_KEY`, `AI_MODEL`; default **DeepSeek** for text Q&A, **Gemini Flash-Lite** for invoice images/PDFs). Keep API keys out of frontend bundles; app must remain 100% functional without AI.
+- **Agent note:** When implementing any AI feature here, also explore the codebase and user flows for additional high-value, low-friction AI opportunities worth proposing to the owner.
