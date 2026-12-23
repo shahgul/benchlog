@@ -4,7 +4,7 @@ Personal inventory for electronics (laptops, tablets, monitors, cameras, charger
 
 ## Adding an item
 
-When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). An agent can save by itself only through a running sync server, which is not deployed yet.
+When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). An agent can save by itself only through a running sync server, at `https://benchlog.shahgul.com`.
 
 ## Commands
 
@@ -49,7 +49,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Don't reuse short class names across components (`.left` once collided with `.actions.left`).
 - The app uses real URLs, so the server must fall back to `index.html` (see README).
 
-## Sync (approved and built 2026-12-24, not deployed)
+## Sync (approved, built and deployed 2026-12-24)
 
 The server is in [`../server`](../server/README.md) with its own tests (`npm test`, `npm run typecheck`). Rules:
 
@@ -61,9 +61,8 @@ Known limits: two tabs open on one browser do not share sync state; a create who
 
 ## Roadmap
 
-1. Deploy the sync server through `shahgul-infrastructure` (see `../server/README.md`).
-2. Installable PWA with warranty expiry notifications
-3. QR labels that open `/items/:id` when scanned
-4. Service and repair history per item
+1. Installable PWA with warranty expiry notifications
+2. QR labels that open `/items/:id` when scanned
+3. Service and repair history per item
 
 Data contains serial numbers and invoices. Keep the repo private and never commit exported backups.

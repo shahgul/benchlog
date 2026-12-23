@@ -1,0 +1,26 @@
+# Production, used by `deploy-service benchlog <sha>` (shahgul-infrastructure).
+# First-time host setup: scripts/host-setup.sh. Local trials use compose.example.yaml.
+name: benchlog
+services:
+  benchlog:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: shahgul/benchlog:local
+    container_name: benchlog
+    restart: unless-stopped
+    env_file: .env.local
+    ports:
+      - "127.0.0.1:3022:8787"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      # Both host directories must exist and be owned by uid 1000.
+      - ./data:/data
+      - ./backups:/backups
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m

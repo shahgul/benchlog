@@ -27,7 +27,7 @@ npm run build    # production build in dist/
 
 ## Deploy
 
-For sync and agent access, run the server in [`../server`](../server/README.md), which also serves the built app. It is not deployed yet.
+For sync and agent access, run the server in [`../server`](../server/README.md), which also serves the built app. Production is `https://benchlog.shahgul.com`.
 
 Without it the app is a static single-page app with real URLs, so the host must serve `index.html` for unknown paths.
 
@@ -37,7 +37,6 @@ The working copy lives in your browser (IndexedDB), so it works offline. Without
 
 ## Roadmap
 
-- Deploy the sync server
 - Installable PWA with warranty expiry notifications
 - QR labels that open an item's page when scanned
 - Service and repair history per item

@@ -9,7 +9,7 @@ Approved by the owner, 23 Dec 2026. Updated the same day, when the tool-board de
 
 ## How to add it
 
-The sync server and its agent call exist in the code (`server/`), but **the server is not deployed yet**. Until it is, expect to hand over.
+The sync server (`server/`) runs at `https://benchlog.shahgul.com`, which is the value for `BENCHLOG_URL`.
 
 Check which variables are set, without printing either value.
 

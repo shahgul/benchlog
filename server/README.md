@@ -2,7 +2,7 @@
 
 Serves the built app and the sync API, with SQLite (`benchlog.db`) and attachment files (`blobs/`) in one data directory. The wire contract is [`app/src/sync/protocol.ts`](../app/src/sync/protocol.ts). Needs Node 24.
 
-**Not deployed yet.**
+Production is `https://benchlog.shahgul.com`, on `prod-server-01`. See [Production](#production).
 
 ## Run locally
 
@@ -55,24 +55,17 @@ From `server/`:
 
 The image builds from the repository root, because the server imports `app/src/sync/protocol.ts`. It runs as user `node` (uid 1000) with a read-only root filesystem; only `/data` and `/backups` are writable.
 
-## Deploy outline
+## Production
 
-`shahgul-infrastructure` owns deployment (`C:\ai\shahgul-infrastructure`, `docs/30-ssh-deployment-automation.md`). Nothing there has been changed. It would need:
+`shahgul-infrastructure` owns deployment; the runbook is `docs/52-benchlog.md` there. This repository holds [`compose.yaml`](compose.yaml): `127.0.0.1:3022`, data in `server/data/` and `server/backups/` on the host (both gitignored, owned by uid 1000), secrets in `server/.env.local`.
 
-| Item | What |
-| --- | --- |
-| Host name | `benchlog.shahgul.com` (suggested), a proxied Cloudflare A record. |
-| Checkout | `/opt/services/benchlog`, a clone of `shahgul/benchlog` owned by `deploy`, with its own read-only deploy key. |
-| Compose entry | A production `server/compose.yaml` (from the example): service and `container_name` `benchlog`, `127.0.0.1:3022:8787` (3022 looked free in the Caddyfile; check the host), bind mounts `/opt/services/benchlog/server/data:/data` and `.../backups:/backups`, both owned by uid 1000. |
-| Git ignore | `server/data/` and `server/backups/` must be ignored in this repository, or the dispatcher refuses the checkout as dirty. |
-| Env file | `/opt/services/benchlog/server/.env.local`, readable by `deploy` only, never in git. |
-| Dispatcher | A `benchlog` case in `scripts/deploy-service.sh` (`compose_file=server/compose.yaml`, health `http://127.0.0.1:3022/api/health`, public URL and expected status `200`), added to the first-deployment list, and the root-owned copy reinstalled. |
-| Caddy site | `benchlog.shahgul.com { import common-security; reverse_proxy 127.0.0.1:3022 }`, plus the brand icons if wanted. Recommended: no Tinyauth, because Benchlog has its own login and agents call `/api/agent/*` with a token. If Tinyauth is wanted, `/api/agent/*` and `/api/health` must bypass it. That is the owner's decision. |
-| Backup cron | Daily, for example 02:35 UTC: `docker exec benchlog node scripts/backup.ts /backups`, logged like the other jobs. Also add `benchlog` to `scripts/backup-extras.sh` (`backup_sqlite_tree`) for the encrypted off-host copy: snapshots in `/backups` are on the same disk. |
-| Operate catalog | A row in `compose/dashboard/config/catalog.yaml` (`id: benchlog`, `name: Benchlog`, `group: apps`, `href`, `description`, `container: benchlog`, `deploymentService: benchlog`), synced to the host, then restart `dashboard`. |
-| Docs | A runbook, the README service table and `docs/ARCHITECTURE.md`. |
+Deploy and roll back with `deploy-service benchlog <40-char-sha>`. On the host the backup and restore commands below use `compose.yaml`, not the example.
 
-Deploy and rollback then go through `deploy-service benchlog <40-char-sha>`.
+The password and agent token are set on the host with [`scripts/host-setup.sh`](scripts/host-setup.sh), run by the owner in a terminal:
+
+```powershell
+ssh -t shahgul-oci "sudo -u deploy -H bash /opt/services/benchlog/server/scripts/host-setup.sh"
+```
 
 ## Backup and restore
 
