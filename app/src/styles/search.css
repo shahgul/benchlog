@@ -13,13 +13,13 @@
 @media (hover: hover) { .bench a:hover b { text-decoration: underline } }
 
 /* Ask: the box, the examples and the answer card */
-.ask { display: flex; gap: 8px; margin-top: 16px; max-width: 860px }
+.ask { display: flex; gap: 10px; margin-top: 16px }
 .ask input { flex: 1; min-width: 0; height: 58px; border: 2.5px solid var(--ink); border-radius: 12px; background: var(--paper); padding: 0 14px; font-size: 18px }
 .ask input::placeholder { color: var(--soft) }
 .ask button { min-width: 64px; height: 58px; border: 0; border-radius: 12px; background: var(--btn); color: var(--btnt); font-weight: 700 }
 .eg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px }
 .eg button { min-height: 44px; padding: 6px 14px; text-align: left; border: 0; border-radius: 8px; background: #e3dcd4 }
-.answer { margin-top: 22px; max-width: 860px; border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--b); display: grid; grid-template-columns: minmax(0, 1fr) }
+.answer { margin-top: 22px; box-shadow: 0 5px 0 #29233a; border: 2.5px solid var(--ink); border-radius: 14px; overflow: hidden; background: var(--b); display: grid; grid-template-columns: minmax(0, 1fr) }
 .answer .say { background: var(--paper); padding: 18px; border-bottom: 2.5px solid var(--ink); overflow-wrap: anywhere }
 .answer .say p:first-child { font: 400 clamp(23px, 6.4vw, 32px) / 1.22 var(--head); text-wrap: balance }
 .answer .say p + p { margin-top: 8px }

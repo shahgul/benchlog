@@ -43,4 +43,4 @@ The working copy lives in your browser (IndexedDB), so it works offline. Without
 
 ## Design
 
-The tool board: enamel-painted pegboards, one dark ink outline, swing tags. Type is Dela Gothic One for headings and Atkinson Hyperlegible for text.
+The tool board: enamel-painted pegboards, one dark ink outline, swing tags. Type is Bricolage Grotesque for headings and Onest for text.

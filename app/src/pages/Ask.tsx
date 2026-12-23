@@ -84,8 +84,8 @@ function Result({ result, today }: { result: Answer; today: Date }) {
                 {result.missed.length > 0 && <p>Nothing matched “{result.missed.join(' ')}”, so this is the closest thing.</p>}
               </div>
             </div>
-            <Link className="holes" to={`/items/${item.id}`} aria-label={`Open ${k.label}, ${item.name}`}>
-              <Hung art={item.art} />
+            <Link className="holes" to={`/items/${item.id}`} viewTransition aria-label={`Open ${k.label}, ${item.name}`}>
+              <Hung art={item.art} id={item.id} />
               <Tag item={item} />
             </Link>
           </div>

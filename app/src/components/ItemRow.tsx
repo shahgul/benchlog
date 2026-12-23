@@ -3,15 +3,16 @@ import { Link } from 'react-router-dom'
 import { KINDS } from '../kinds'
 import type { Item } from '../types'
 import { Sticker } from './Sticker'
+import { travels } from '../transition'
 
 /** A long tag, used in lists. `children` are the lines under the name. */
 export function ItemRow({ item, children, end }: { item: Item; children?: ReactNode; end?: ReactNode }) {
   const k = KINDS[item.art]
   return (
     <li>
-      <Link className={`row b-${k.group}`} to={`/items/${item.id}`}>
+      <Link className={`row b-${k.group}`} to={`/items/${item.id}`} viewTransition>
         <span className="pic">
-          <Sticker art={item.art} />
+          <Sticker art={item.art} style={travels(item.id)} />
         </span>
         <span>
           <b>{k.label}</b>
