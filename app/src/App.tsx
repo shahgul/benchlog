@@ -6,6 +6,8 @@ import Ask from './pages/Ask'
 import ItemPage from './pages/ItemPage'
 import { NewItem, EditItem } from './pages/ItemFormPages'
 import Backup from './pages/Backup'
+import Places from './pages/Places'
+import Timeline from './pages/Timeline'
 import NotFound from './pages/NotFound'
 
 export default function App() {
@@ -19,10 +21,10 @@ export default function App() {
         <Route path="items/:id" element={<ItemPage />} />
         <Route path="items/:id/edit" element={<EditItem />} />
         <Route path="backup" element={<Backup />} />
-        {/* pages the tool board replaced */}
-        {['items', 'timeline', 'places'].map((p) => (
-          <Route key={p} path={p} element={<Navigate to="/" replace />} />
-        ))}
+        <Route path="places" element={<Places />} />
+        <Route path="timeline" element={<Timeline />} />
+        {/* the board replaced the item list */}
+        <Route path="items" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

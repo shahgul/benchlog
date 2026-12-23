@@ -1,14 +1,15 @@
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useStore } from '../store'
 import type { Draft } from '../types'
 import { usePageTitle } from '../hooks'
 import { ItemForm, blankDraft } from '../components/ItemForm'
 
 export function NewItem() {
-  usePageTitle('Add item')
+  usePageTitle('Add an item')
   const { save } = useStore()
   const navigate = useNavigate()
+  const { key } = useLocation()
   const [round, setRound] = useState(0)
   const [seed, setSeed] = useState<Draft | undefined>()
   const [saved, setSaved] = useState('')
@@ -16,25 +17,25 @@ export function NewItem() {
   function onSave(d: Draft, again: boolean) {
     const id = save(d)
     if (!again) {
-      navigate(`/items/${id}`)
+      navigate(`/items/${id}`, { state: { fresh: true } })
       return
     }
     // keep what repeats across a batch of purchases, clear what doesn't
-    setSeed({ ...blankDraft(), category: d.category, brand: d.brand, store: d.store, purchaseDate: d.purchaseDate, warrantyMonths: d.warrantyMonths, location: d.location })
+    const { art, category, brand, store, purchaseDate, location } = d
+    setSeed({ ...blankDraft(), art, category, brand, store, purchaseDate, location })
     setSaved(`Saved ${d.name}. Add the next one.`)
     setRound((r) => r + 1)
     window.scrollTo(0, 0)
   }
 
   return (
-    <div className="form-page">
-      {saved && (
-        <p className="note" role="status">
-          {saved}
-        </p>
-      )}
-      <ItemForm key={round} seed={seed} title="Add item" allowAgain onSave={onSave} onCancel={() => navigate(-1)} />
-    </div>
+    <>
+      <p className="saved" role="status">
+        {saved}
+      </p>
+      {/* "default" means this page was opened directly, so there is nothing to go back to */}
+      <ItemForm key={round} seed={seed} title="Hang something new" allowAgain onSave={onSave} onCancel={() => (key === 'default' ? navigate('/') : navigate(-1))} />
+    </>
   )
 }
 
@@ -48,25 +49,27 @@ export function EditItem() {
   if (!ready) return null
   if (!item) {
     return (
-      <div className="empty">
-        <h1 className="page-title">That item isn’t here.</h1>
-        <Link to="/items" className="btn primary">
-          Back to items
-        </Link>
-      </div>
+      <>
+        <h1 tabIndex={-1}>That item isn’t here.</h1>
+        <p className="lead">It may have been deleted, or the link is from another browser.</p>
+        <div className="actions">
+          <Link to="/" className="btn primary">
+            Back to the board
+          </Link>
+        </div>
+      </>
     )
   }
   return (
-    <div className="form-page">
-      <ItemForm
-        initial={item}
-        title={`Edit ${item.name}`}
-        onSave={(d) => {
-          save(d)
-          navigate(`/items/${item.id}`)
-        }}
-        onCancel={() => navigate(`/items/${item.id}`)}
-      />
-    </div>
+    <ItemForm
+      key={item.id}
+      initial={item}
+      title={`Edit ${item.name}`}
+      onSave={(d) => {
+        save(d)
+        navigate(`/items/${item.id}`, { replace: true })
+      }}
+      onCancel={() => navigate(`/items/${item.id}`, { replace: true })}
+    />
   )
 }

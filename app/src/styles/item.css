@@ -1,0 +1,55 @@
+/* Item page and the add / edit form. */
+
+/* item page */
+.item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 4px }
+.hero { border: 2.5px solid var(--ink); border-radius: 14px; background-color: var(--b); padding: 34px 20px 26px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; align-self: start }
+.hero .art { width: min(100%, calc(var(--w) * 1.55px)) }
+.about { min-width: 0 }
+.facts { margin-top: 18px; border-top: 2px solid var(--ink) }
+.facts div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) }
+.facts dt { color: var(--soft) }
+.facts dd { overflow-wrap: anywhere; font-weight: 700 }
+.notes { margin-top: 20px }
+.notes p { white-space: pre-wrap; overflow-wrap: anywhere }
+.inv { margin-top: 20px; display: flex; gap: 14px; align-items: center; border: 2px dashed var(--soft); border-radius: 10px; padding: 14px; text-decoration: none }
+.inv svg { width: 44px; flex: none; fill: #fffdf8; stroke: #29233a; stroke-width: 2.5; stroke-linejoin: round }
+.papers { margin-top: 20px; display: grid; gap: 10px }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px }
+.gallery button { width: 100%; aspect-ratio: 1; padding: 0; border: 2px solid var(--ink); border-radius: 10px; background: var(--paper); overflow: hidden }
+.gallery img { width: 100%; height: 100%; object-fit: cover; display: block }
+.doc { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; overflow-wrap: anywhere }
+.ask-delete { flex-basis: 100%; font-weight: 700; overflow-wrap: anywhere }
+.lightbox { margin: auto; padding: 12px; max-width: min(96vw, 1100px); max-height: 92dvh; border: 2.5px solid var(--ink); border-radius: 14px; background: var(--wall); color: var(--ink) }
+.lightbox[open] { display: grid; justify-items: center; gap: 10px }
+.lightbox img { max-width: 100%; max-height: calc(92dvh - 100px); object-fit: contain }
+.lightbox::backdrop { background: #14101fa6 }
+
+/* add and edit: the form beside the peg it will hang on */
+.saved:not(:empty) { margin-bottom: 14px; font-weight: 700 }
+.adder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px; max-width: 860px }
+.addf, .addf .more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; align-content: start }
+.addf .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; font-weight: 700 }
+.addf input, .addf select, .addf textarea { width: 100%; min-width: 0; min-height: 52px; border: 2.5px solid #29233a; border-radius: 10px; background: #fffdf8; padding: 0 12px; font: 17px var(--body) }
+.addf textarea { padding: 10px 12px; resize: vertical }
+.addf input[type='file'] { padding: 10px }
+.addf [aria-invalid='true'] { border-color: var(--out); box-shadow: 0 0 0 2px var(--out) }
+.addf summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; list-style: none }
+.addf summary::-webkit-details-marker { display: none }
+.addf summary::before { content: '+'; width: 1em; text-align: center; font-size: 22px }
+.addf details[open] > summary::before { content: '−' }
+.addf .more { padding-top: 6px }
+.addf .error { margin-top: 0 }
+.addf .go { min-height: 56px }
+.addf .cancel { border-color: transparent }
+.attached { display: grid; gap: 8px }
+.attached li { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+.attached span { min-width: 0; overflow-wrap: anywhere }
+.peg { order: -1; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-self: start; padding: 28px 16px 20px; border: 2.5px solid var(--ink); border-radius: 14px; background-color: var(--b); color: #29233a }
+.peg .art { width: min(70%, 220px) }
+
+@media (min-width: 760px) {
+  .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px }
+  .hero { min-height: 420px; position: sticky; top: 24px }
+  .adder { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px }
+  .peg { order: 0; position: sticky; top: 24px }
+}

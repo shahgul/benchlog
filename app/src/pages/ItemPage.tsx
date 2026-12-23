@@ -1,159 +1,234 @@
-import { useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
-import { useStore } from '../store'
-import { CATEGORY_COLOR } from '../types'
-import { warrantyOf } from '../warranty'
-import { day, leftText, money, tagOf } from '../format'
+import { useRef, useState, type CSSProperties } from 'react'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { artSize } from '../art/stickers'
+import { ItemRow } from '../components/ItemRow'
+import { Hung } from '../components/Sticker'
+import { day, money } from '../format'
 import { usePageTitle } from '../hooks'
-import { GaugeHero } from '../components/Gauge'
+import { KINDS } from '../kinds'
+import { useStore } from '../store'
+import { USES, type Attachment, type Item } from '../types'
+import { warrantyOf } from '../warranty'
 
-function Plate({ k, v }: { k: string; v: string }) {
-  if (!v) return null
-  return (
-    <div className="plate-row">
-      <dt>{k}</dt>
-      <dd>{v}</dd>
-    </div>
-  )
+function warrantyText(item: Item): string {
+  if (!item.warrantyMonths) return ''
+  const w = warrantyOf(item)
+  if (!w.end) return `${item.warrantyMonths} months`
+  return `${w.status === 'expired' ? 'Ended' : 'Until'} ${day(w.end)}`
 }
+
+const sameStore = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
 
 export default function ItemPage() {
   const { id } = useParams()
-  const { data, ready, remove } = useStore()
-  const navigate = useNavigate()
+  const { data, ready } = useStore()
   const item = data.items.find((i) => i.id === id)
-  const [confirming, setConfirming] = useState(false)
-  const [zoom, setZoom] = useState<string | null>(null)
-  const dlg = useRef<HTMLDialogElement>(null)
   usePageTitle(item?.name ?? 'Item')
 
   if (!ready) return null
   if (!item) {
     return (
-      <div className="empty">
-        <h1 className="page-title">That item isn’t here.</h1>
-        <p>It may have been deleted, or the link is from another browser.</p>
-        <Link to="/items" className="btn primary">
-          Back to items
-        </Link>
-      </div>
+      <>
+        <h1 tabIndex={-1}>That item isn’t here.</h1>
+        <p className="lead">It may have been deleted, or the link is from another browser.</p>
+        <div className="actions">
+          <Link to="/" className="btn primary">
+            Back to the board
+          </Link>
+        </div>
+      </>
     )
   }
+  // keyed so that the delete question and the open photo never carry over to another item
+  return <Details key={item.id} item={item} />
+}
 
-  const w = warrantyOf(item)
+function Details({ item }: { item: Item }) {
+  const { data, remove } = useStore()
+  const navigate = useNavigate()
+  const fresh = Boolean((useLocation().state as { fresh?: boolean } | null)?.fresh)
+  const [confirming, setConfirming] = useState(false)
+  const [zoom, setZoom] = useState<Attachment | null>(null)
+  const dlg = useRef<HTMLDialogElement>(null)
+  const asked = useRef(false)
+
+  const kind = KINDS[item.art]
+  // "SSD" and "UPS" keep their capitals inside a sentence
+  const noun = item.art === 'box' ? 'item' : /^.[A-Z]/.test(kind.label) ? kind.label : kind.label.toLowerCase()
   const images = item.attachments.filter((a) => a.type.startsWith('image/'))
   const docs = item.attachments.filter((a) => !a.type.startsWith('image/'))
-  const open = (data: string) => {
-    setZoom(data)
+  const together =
+    item.purchaseDate && item.store.trim()
+      ? data.items.filter((i) => i.id !== item.id && i.purchaseDate === item.purchaseDate && sameStore(i.store, item.store))
+      : []
+  const facts = [
+    ['Specs', item.spec],
+    ['Where', item.location],
+    ['Status', USES.find(([u]) => u === item.use)?.[1] ?? ''],
+    ['Bought', day(item.purchaseDate)],
+    ['Price', money(item.price)],
+    ['Store', item.store],
+    ['Warranty', warrantyText(item)],
+    ['Brand', item.brand],
+    ['Model', item.model],
+    ['Serial', item.serial],
+    ['Quantity', item.quantity > 1 ? String(item.quantity) : ''],
+  ].filter(([, v]) => v)
+
+  const open = (a: Attachment) => {
+    setZoom(a)
     dlg.current?.showModal()
   }
 
   return (
-    <article data-status={w.status}>
-      <p className="crumb">
-        <Link to="/items">All items</Link>
-      </p>
-      <div className="item-head">
-        <span className="tape big" style={{ ['--wire' as string]: CATEGORY_COLOR[item.category] }}>
-          {tagOf(item.tag)}
-        </span>
-        <h1 className="item-title">{item.name}</h1>
-        <p className="item-sub">{[item.brand, item.model].filter(Boolean).join(' ') || item.category}</p>
-      </div>
-
-      <section className="status-line" aria-label="Warranty">
-        <span className="dot" aria-hidden="true" />
-        <b>{leftText(item)}</b>
-        {w.end && <span>, {w.status === 'expired' ? 'ended' : 'ends'} {day(w.end)}</span>}
-      </section>
-      <GaugeHero item={item} />
-
-      <div className="item-cols">
-        <section aria-labelledby="specs">
-          <h2 id="specs" className="sr">
-            Details
-          </h2>
-          <dl className="plate">
-            <Plate k="Category" v={item.category} />
-            <Plate k="Brand" v={item.brand} />
-            <Plate k="Model" v={item.model} />
-            <Plate k="Serial" v={item.serial} />
-            <Plate k="Quantity" v={item.quantity > 1 ? String(item.quantity) : ''} />
-            <Plate k="Bought" v={day(item.purchaseDate)} />
-            <Plate k="Price" v={money(item.price)} />
-            <Plate k="From" v={item.store} />
-            <Plate k="Warranty" v={item.warrantyMonths ? `${item.warrantyMonths} months` : 'None'} />
-            <Plate k="Kept in" v={item.location} />
-          </dl>
-          {item.notes && <p className="notes">{item.notes}</p>}
-        </section>
-
-        <section aria-labelledby="files">
-          <h2 id="files" className="block-title">
-            Photos and papers
-          </h2>
-          {item.attachments.length === 0 ? (
-            <p className="muted">
-              Nothing attached. <Link to={`/items/${item.id}/edit`}>Add the invoice or a photo</Link> so the warranty claim is one tap away.
+    <article>
+      <Link className="back" to="/">
+        <span aria-hidden="true">←</span> Back to the board
+      </Link>
+      <div className={`item b-${kind.group}`}>
+        <div className="hero holes" style={{ '--w': artSize(item.art)[0] } as CSSProperties}>
+          <Hung art={item.art} />
+        </div>
+        <div className="about">
+          <p>{kind.label}</p>
+          <h1 tabIndex={-1}>{item.name}</h1>
+          {fresh && (
+            <p className="lead" role="status">
+              Hung on the board.
             </p>
+          )}
+          <dl className="facts">
+            {facts.map(([k, v]) => (
+              <div key={k}>
+                <dt>{k}</dt>
+                <dd className="num">{v}</dd>
+              </div>
+            ))}
+          </dl>
+          {item.notes && (
+            <div className="notes">
+              <h2>Notes</h2>
+              <p>{item.notes}</p>
+            </div>
+          )}
+
+          {item.attachments.length === 0 ? (
+            <Link className="inv" to={`/items/${item.id}/edit`}>
+              <svg viewBox="0 0 44 54" aria-hidden="true">
+                <path d="M4 3h36v47l-6-5-6 5-6-5-6 5-6-5-6 5z" />
+                <path d="M12 15h20M12 24h20M12 33h11" />
+              </svg>
+              <span>
+                <b>No invoice yet</b>
+                <br />
+                The bill for this {noun} will show here.
+              </span>
+            </Link>
           ) : (
-            <>
+            <section className="papers" aria-labelledby="papers">
+              <h2 id="papers">Photos and papers</h2>
               {images.length > 0 && (
-                <div className="gallery">
+                <ul className="gallery">
                   {images.map((a) => (
-                    <button key={a.id} onClick={() => open(a.data)} aria-label={`View ${a.name}`}>
-                      <img src={a.data} alt={a.name} />
-                    </button>
+                    <li key={a.id}>
+                      <button type="button" onClick={() => open(a)} aria-label={`View ${a.name}`}>
+                        <img src={a.data} alt="" />
+                      </button>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
               {docs.length > 0 && (
-                <ul className="files docs">
+                <ul>
                   {docs.map((a) => (
                     <li key={a.id}>
-                      <a href={a.data} download={a.name}>
+                      <a className="doc" href={a.data} download={a.name}>
                         {a.name}
                       </a>
                     </li>
                   ))}
                 </ul>
               )}
-            </>
+            </section>
           )}
+
+          <div className="actions">
+            {confirming ? (
+              <>
+                <p className="ask-delete">Delete {item.name}? This can’t be undone.</p>
+                <button type="button" className="btn" autoFocus onClick={() => setConfirming(false)}>
+                  Keep it
+                </button>
+                <button
+                  type="button"
+                  className="btn danger"
+                  onClick={() => {
+                    remove(item.id)
+                    navigate('/', { replace: true })
+                  }}
+                >
+                  Delete item
+                </button>
+              </>
+            ) : (
+              <>
+                <Link to={`/items/${item.id}/edit`} className="btn primary">
+                  Edit
+                </Link>
+                <button
+                  type="button"
+                  className="btn"
+                  // after "Keep it", focus returns here
+                  ref={(el) => {
+                    if (el && asked.current) {
+                      asked.current = false
+                      el.focus()
+                    }
+                  }}
+                  onClick={() => {
+                    asked.current = true
+                    setConfirming(true)
+                  }}
+                >
+                  Delete
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {together.length > 0 && (
+        <section className="sec">
+          <h2>Goes with</h2>
+          <p>
+            Bought the same day from {item.store.trim()}
+          </p>
+          <ul className="rows">
+            {together.map((i) => (
+              <ItemRow
+                key={i.id}
+                item={i}
+                end={
+                  i.price != null && (
+                    <span className="paid num">
+                      <strong>{money(i.price)}</strong>
+                    </span>
+                  )
+                }
+              >
+                {[i.spec, i.location].filter(Boolean).join(' · ')}
+              </ItemRow>
+            ))}
+          </ul>
         </section>
-      </div>
+      )}
 
-      <div className="actions left">
-        {confirming ? (
-          <>
-            <span className="confirm">Delete {item.name}? This can’t be undone.</span>
-            <button className="btn ghost" onClick={() => setConfirming(false)}>
-              Keep it
-            </button>
-            <button
-              className="btn danger"
-              onClick={() => {
-                remove(item.id)
-                navigate('/items')
-              }}
-            >
-              Delete item
-            </button>
-          </>
-        ) : (
-          <>
-            <Link to={`/items/${item.id}/edit`} className="btn primary">
-              Edit item
-            </Link>
-            <button className="btn ghost" onClick={() => setConfirming(true)}>
-              Delete
-            </button>
-          </>
-        )}
-      </div>
-
-      <dialog ref={dlg} className="lightbox" aria-label="Attachment preview" onClick={() => dlg.current?.close()}>
-        {zoom && <img src={zoom} alt="" />}
+      <dialog ref={dlg} className="lightbox" aria-label={zoom?.name ?? 'Photo'} onClick={() => dlg.current?.close()}>
+        {zoom && <img src={zoom.data} alt={zoom.name} />}
+        <button type="button" className="btn">
+          Close
+        </button>
       </dialog>
     </article>
   )

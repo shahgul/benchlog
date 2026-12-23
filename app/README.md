@@ -12,6 +12,8 @@ A catalogue of everything you own that plugs in: laptops, PC parts, cameras, cha
 | `/items/new` | Add an item with a live preview, or "Save and add another" for a batch |
 | `/items/:id` | Item page: facts, notes, photos and invoices |
 | `/items/:id/edit` | Edit an item |
+| `/places` | What is kept where |
+| `/timeline` | Every warranty on one line |
 | `/backup` | Export JSON or CSV, import a backup, load examples, erase everything |
 
 ## Run it

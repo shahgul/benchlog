@@ -1,3 +1,111 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Hung, Sticker, Tag } from '../components/Sticker'
+import { day } from '../format'
+import { usePageTitle } from '../hooks'
+import { GROUPS, KINDS } from '../kinds'
+import { sampleItems } from '../sample'
+import { useStore } from '../store'
+import { USES, type Item, type Use } from '../types'
+
+type Filter = Use | 'all'
+
+// Kept while the app is open, so coming back from an item shows the same board.
+let lastFilter: Filter = 'all'
+
+const things = (n: number) => `${n} ${n === 1 ? 'thing' : 'things'}`
+
+/** "mini server" mid-sentence, while "SSD" and "USB-C cable" keep their capitals. */
+const called = (i: Item) => (i.art === 'box' ? i.name : KINDS[i.art].label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))
+
 export default function Board() {
-  return <h1>Board</h1>
+  usePageTitle('The board')
+  const { data, ready, error, addMany } = useStore()
+  const [filter, setFilter] = useState<Filter>(lastFilter)
+
+  if (!ready) return null
+  const items = [...data.items].sort((a, b) => a.tag - b.tag)
+
+  if (!items.length) {
+    // An unreadable list is not an empty one. The layout says what went wrong.
+    if (error) return null
+    return (
+      <div className="bare">
+        <div className="bare-board holes b-computers">
+          {(['laptop', 'camera', 'charger'] as const).map((art) => (
+            <Sticker key={art} art={art} className="sil" />
+          ))}
+        </div>
+        <h1>Nothing on the board yet</h1>
+        <p className="lead">Add something you own and it hangs here, tagged with its name and spec.</p>
+        <div className="actions">
+          <Link to="/items/new" className="btn primary">
+            Add your first item
+          </Link>
+          <button type="button" className="btn" onClick={() => addMany(sampleItems())}>
+            Load seven examples
+          </button>
+        </div>
+      </div>
+    )
+  }
+
+  const newest = items.filter((i) => i.purchaseDate).sort((a, b) => b.purchaseDate.localeCompare(a.purchaseDate) || b.tag - a.tag)[0]
+  const shows = (i: Item) => filter === 'all' || i.use === filter
+  const left = items.filter(shows).length
+
+  function pick(f: Filter) {
+    lastFilter = f
+    setFilter(f)
+  }
+
+  return (
+    <>
+      <h1>{things(items.length)} on the board</h1>
+      {newest && (
+        <p className="lead">
+          Newest is the{' '}
+          <Link to={`/items/${newest.id}`}>
+            {called(newest)}, {day(newest.purchaseDate)}
+          </Link>
+          .
+        </p>
+      )}
+      <div className="pick" role="group" aria-label="Show by how it is used">
+        {([['all', 'All'], ...USES] as const).map(([use, label]) => (
+          <button key={use} type="button" aria-pressed={filter === use} onClick={() => pick(use)}>
+            {label} <span className="num">{use === 'all' ? items.length : items.filter((i) => i.use === use).length}</span>
+          </button>
+        ))}
+      </div>
+      <p className="said" aria-live="polite">
+        {filter === 'all' ? 'Pick one to take everything else off the board.' : `${left} on the board. The outlines show where the rest hang.`}
+      </p>
+      <div className="boards">
+        {GROUPS.map(([group, title]) => {
+          const hanging = items.filter((i) => KINDS[i.art].group === group)
+          if (!hanging.length) return null
+          return (
+            <section key={group} className={`board b-${group}`} aria-labelledby={`g-${group}`}>
+              <header>
+                <h2 id={`g-${group}`}>{title}</h2>
+                <span className="num">{things(hanging.length)}</span>
+              </header>
+              <ul className="hang holes">
+                {hanging.map((i) => (
+                  <li key={i.id}>
+                    <Link className={`thing w${KINDS[i.art].span}${shows(i) ? '' : ' off'}`} to={`/items/${i.id}`} inert={!shows(i)}>
+                      <span className="sr">{KINDS[i.art].label}: </span>
+                      <Hung art={i.art} />
+                      <Tag item={i} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })}
+      </div>
+    </>
+  )
 }

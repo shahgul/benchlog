@@ -24,7 +24,7 @@ Vite, React 19, TypeScript, react-router-dom (BrowserRouter), idb-keyval for sto
 - `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file). Nothing is written if the saved list cannot be read.
 - `src/search.ts`: the deterministic answers behind Ask
 - `src/styles/`: `base.css` (tokens, boards, tags, long tags), then one file per area
-- `src/pages/`: Board `/`, Recent `/recent`, Ask `/ask`, ItemFormPages `/items/new` and `/items/:id/edit`, ItemPage `/items/:id`, Backup `/backup`, NotFound. `/items`, `/timeline` and `/places` redirect to `/`.
+- `src/pages/`: Board `/`, Recent `/recent`, Ask `/ask`, ItemFormPages `/items/new` and `/items/:id/edit`, ItemPage `/items/:id`, Places `/places`, Timeline `/timeline`, Backup `/backup`, NotFound. `/items` redirects to `/`.
 
 ## Owner decision, 2026-12-23: the tool board (replaces Signal)
 
@@ -34,7 +34,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Tags show the name and the main spec only. No price on tags.
 - Warranty is a minor detail: nothing about it on the main screen. It stays on the item page and in ask answers.
 - Keep the plug-and-socket logo, the drawings, the on-screen Add flow and ask search. Dark mode is off by default, via `html[data-scheme]`.
-- The mockup has no Places, Timeline or Backup screens. Keep Backup, because the data lives only in the browser. Ask the owner before removing the other two.
+- The mockup has no Places, Timeline or Backup screens. Keep all three; the owner asked on 2026-12-23 for Places and Timeline to be built in the tool-board style.
 - Plain CSS and inline SVG. Dela Gothic One for headings, Atkinson Hyperlegible for text, loaded through `@fontsource`.
 - Colour is never the only signal. Motion responds to a user action. Respect `prefers-reduced-motion`.
 - Copy: plain verbs, active voice, specific errors that say how to fix the problem.
