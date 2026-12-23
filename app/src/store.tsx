@@ -20,7 +20,8 @@ export interface Sync {
   busy: boolean
   /** Why the last attempt failed, or ''. */
   error: string
-  signIn: (password: string) => Promise<void>
+  /** No password when a login proxy has already signed the visitor in. */
+  signIn: (password?: string) => Promise<void>
   /** Agrees to the first upload of what is already in this browser. */
   confirmUpload: () => void
   syncNow: () => void
@@ -91,7 +92,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (!host.alive()) return
         if (e instanceof ApiError && e.status === 401) {
           commit(dataRef.current, { ...syncRef.current, signedOut: true })
-          setSyncError('You have been signed out. Your list is still here. Sign in again to keep syncing.')
+          setSyncError('You have been signed out. Your list is still here. Reload the page or sign in again to keep syncing.')
         } else {
           setSyncError(e instanceof Error ? e.message : 'Sync failed. Try again.')
         }
@@ -190,10 +191,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const clear = useCallback(() => reset(empty), [reset])
 
   const signIn = useCallback(
-    async (password: string) => {
+    async (password?: string) => {
       setSyncError('')
       try {
-        await api.login(password)
+        if (password !== undefined) await api.login(password)
       } catch (e) {
         setSyncError(e instanceof ApiError && e.status === 401 ? 'That password is not right. Try again.' : (e as Error).message)
         return

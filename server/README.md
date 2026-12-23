@@ -31,8 +31,9 @@ An empty variable counts as unset.
 | Variable | Needed | Meaning |
 | --- | --- | --- |
 | `BENCHLOG_DATA` | yes | Directory for `benchlog.db` and `blobs/`. |
-| `BENCHLOG_PASSWORD_HASH` | yes | Owner password, scrypt. From `hash-secret.ts password`. |
-| `BENCHLOG_SESSION_SECRET` | yes | At least 32 random characters. Printed with the password hash. |
+| `BENCHLOG_OWNER` | no | User name from a login proxy. Set: no password or session secret is used. |
+| `BENCHLOG_PASSWORD_HASH` | without owner | Owner password, scrypt. From `hash-secret.ts password`. |
+| `BENCHLOG_SESSION_SECRET` | without owner | At least 32 random characters. Printed with the password hash. |
 | `BENCHLOG_AGENT_TOKEN_HASH` | no | SHA-256 of the agent token. Unset: the agent routes are off. |
 | `BENCHLOG_STATIC` | no | Built app directory (`app/dist`). Unset: API only. |
 | `BENCHLOG_ORIGIN` | in production | The public origin, such as `https://bencho.shahgul.com`. Writes from other origins are refused. |
@@ -61,7 +62,9 @@ The image builds from the repository root, because the server imports `app/src/s
 
 Deploy and roll back with `deploy-service benchlog <40-char-sha>`. On the host the backup and restore commands below use `compose.yaml`, not the example.
 
-The password and agent token are set on the host with [`scripts/host-setup.sh`](scripts/host-setup.sh), run by the owner in a terminal:
+Sign-in is Tinyauth, at Caddy. `BENCHLOG_OWNER` makes the server trust the `Remote-User` header and ask for no password, so set it only where nothing but the proxy can reach the port and the proxy removes that header from visitors. `/api/agent/*` skips Tinyauth and needs the agent token.
+
+Agent access is off until the owner runs [`scripts/host-setup.sh`](scripts/host-setup.sh) in a terminal and redeploys:
 
 ```powershell
 ssh -t shahgul-oci "sudo -u deploy -H bash /opt/services/benchlog/server/scripts/host-setup.sh"

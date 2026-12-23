@@ -13,7 +13,7 @@ export default function SyncPanel() {
   const { state, busy, error } = sync
   const on = isOn(state)
   const confirming = !state.signedOut && !state.signedInOnce
-  const [server, setServer] = useState<'checking' | 'here' | 'none'>('checking')
+  const [server, setServer] = useState<'checking' | 'password' | 'proxy' | 'none'>('checking')
   const [attempt, setAttempt] = useState(0)
   const [password, setPassword] = useState('')
   const [signingIn, setSigningIn] = useState(false)
@@ -23,8 +23,8 @@ export default function SyncPanel() {
 
   useEffect(() => {
     let stale = false
-    api.health().then((ok) => {
-      if (!stale) setServer(ok ? 'here' : 'none')
+    api.health().then((found) => {
+      if (!stale) setServer(found)
     })
     return () => {
       stale = true
@@ -58,7 +58,7 @@ export default function SyncPanel() {
 
   const signOut = (
     <button type="button" className="btn" onClick={sync.signOut}>
-      Sign out
+      {server === 'proxy' ? 'Turn off sync' : 'Sign out'}
     </button>
   )
   const count = `${data.items.length} ${data.items.length === 1 ? 'item' : 'items'}`
@@ -81,7 +81,7 @@ export default function SyncPanel() {
         ) : server === 'none' ? (
           <p>Sync is not available here. Your list is saved in this browser; use the backup below to keep a copy.</p>
         ) : (
-          <p>Sign in to copy your board to your server and share it between browsers. Signing out keeps the list here.</p>
+          <p>{server === 'proxy' ? 'Turn on sync' : 'Sign in'} to copy your board to your server and share it between browsers. Turning it off keeps the list here.</p>
         )}
 
         {error && (
@@ -114,7 +114,13 @@ export default function SyncPanel() {
             </button>
             {signOut}
           </div>
-        ) : server === 'here' ? (
+        ) : server === 'proxy' ? (
+          <div className="actions">
+            <button type="button" className="btn primary" onClick={() => sync.signIn()}>
+              Turn on sync
+            </button>
+          </div>
+        ) : server === 'password' ? (
           <form onSubmit={submit}>
             <label className="field note">
               Password

@@ -57,7 +57,7 @@ The server is in [`../server`](../server/README.md) with its own tests (`npm tes
 - Only an explicit item delete is sent. "Erase everything" and "Import" turn sync off in that browser and delete nothing on the server.
 - The agent token can only search and add.
 
-Known limits: two tabs open on one browser do not share sync state; a create whose reply is lost can come back after being removed; logging out does not revoke a copied session cookie (changing the password does).
+Known limits: two tabs open on one browser do not share sync state; a create whose reply is lost can come back after being removed; in production Tinyauth signs people in (no app password).
 
 ## Roadmap
 

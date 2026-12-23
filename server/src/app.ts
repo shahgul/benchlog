@@ -82,7 +82,8 @@ export async function buildApp(config: Config, { now = Date.now, log = () => {} 
       agents.clear(request.ip)
       return
     }
-    if (!hasSession(key, request.headers.cookie, now())) throw new HttpError(401, 'Sign in first.')
+    const signedIn = config.owner ? request.headers['remote-user'] === config.owner : hasSession(key, request.headers.cookie, now())
+    if (!signedIn) throw new HttpError(401, 'Sign in first.')
   })
 
   app.addHook('onResponse', async (request, reply) => {
@@ -105,9 +106,10 @@ export async function buildApp(config: Config, { now = Date.now, log = () => {} 
   // Without this, unknown API paths would fall through to the app's index.html.
   app.all('/api/*', notFound)
 
-  app.get('/api/health', open, async () => ({ ok: true }))
+  app.get('/api/health', open, async () => (config.owner ? { ok: true, proxy: true } : { ok: true }))
 
   app.post('/api/login', { ...open, bodyLimit: 4096 }, async (request, reply) => {
+    if (config.owner) notFound()
     const password = loginRequest(request.body)
     // Counted before the slow check, so parallel guesses cannot slip past the limit.
     limit(logins, request, reply)

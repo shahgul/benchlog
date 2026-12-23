@@ -1,27 +1,13 @@
 #!/usr/bin/env bash
-# Writes server/.env.local on the production host. The owner runs it in a terminal, so the
-# password is typed there and nowhere else:
+# Optional: turns on agent access on the production host. Makes a token, shows it once,
+# and keeps only its hash in server/.env.local. The owner runs it in a terminal:
 #   ssh -t shahgul-oci "sudo -u deploy -H bash /opt/services/benchlog/server/scripts/host-setup.sh"
-# To change the password later, move .env.local aside, run it again and redeploy.
+# Then redeploy, or recreate the container. Running it again replaces the old token.
 set -euo pipefail
 umask 077
 server="$(cd "$(dirname "$0")/.." && pwd)"
-env_file="$server/.env.local"
-[[ -t 0 ]] || { echo "ERROR: run this in a terminal (ssh -t)" >&2; exit 1; }
-[[ ! -e "$env_file" ]] || { echo "ERROR: $env_file already exists; move it aside first" >&2; exit 1; }
-out="$(mktemp -d)"
-trap 'rm -rf "$out"' EXIT
-echo "Choose the Bencho password (at least 12 characters). Then an agent token is shown once."
-docker run --rm -it --network none --user "$(id -u):$(id -g)" \
-  -v "$server:/server:ro" -v "$out:/out" -w /server node:24-bookworm-slim sh -ec '
-    node scripts/hash-secret.ts password > /out/env
-    token="$(node scripts/hash-secret.ts token)"
-    printf "\n%s\n" "$token" | grep -v "^BENCHLOG_"
-    printf "%s\n" "$token" | grep "^BENCHLOG_" >> /out/env
-  '
-{
-  cat "$out/env"
-  echo "BENCHLOG_ORIGIN=https://bencho.shahgul.com"
-  echo "BENCHLOG_TRUST_PROXY=uniquelocal"
-} | tr -d '\r' > "$env_file"
-echo "Wrote $env_file"
+[[ -t 1 ]] || { echo "ERROR: run this in a terminal (ssh -t)" >&2; exit 1; }
+out="$(docker run --rm --network none -v "$server:/server:ro" -w /server node:24-bookworm-slim node scripts/hash-secret.ts token)"
+printf '%s\n' "$out" | grep -v '^BENCHLOG_'
+printf '%s\n' "$out" | grep '^BENCHLOG_' > "$server/.env.local"
+echo "Wrote $server/.env.local. Redeploy to apply."

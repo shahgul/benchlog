@@ -35,13 +35,14 @@ export function createApi(fetcher: typeof fetch = (input, init) => fetch(input, 
   const post = (body: unknown): RequestInit => ({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
 
   return {
-    /** False for anything but a real answer: a static host may return index.html here. */
-    async health(): Promise<boolean> {
+    /** How to sign in, or 'none' for anything but a real answer: a static host may return index.html here. */
+    async health(): Promise<'password' | 'proxy' | 'none'> {
       try {
-        const body = (await (await send('/api/health')).json()) as { ok?: unknown }
-        return body.ok === true
+        const body = (await (await send('/api/health')).json()) as { ok?: unknown; proxy?: unknown }
+        if (body.ok !== true) return 'none'
+        return body.proxy === true ? 'proxy' : 'password'
       } catch {
-        return false
+        return 'none'
       }
     },
     async login(password: string) {

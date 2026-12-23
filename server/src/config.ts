@@ -4,6 +4,8 @@ import { parsePasswordHash } from './auth.ts'
 
 export interface Config {
   dataDir: string
+  /** Set: a login proxy signs people in, and only this Remote-User is let in. No password then. */
+  owner?: string
   passwordHash: string
   sessionSecret: string
   /** Unset: the agent routes are disabled. */
@@ -30,13 +32,15 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
 
   const dataDir = resolve(need('BENCHLOG_DATA'))
 
-  const passwordHash = need('BENCHLOG_PASSWORD_HASH')
-  if (!parsePasswordHash(passwordHash)) {
+  const owner = get('BENCHLOG_OWNER')
+
+  const passwordHash = owner ? '' : need('BENCHLOG_PASSWORD_HASH')
+  if (!owner && !parsePasswordHash(passwordHash)) {
     throw new ConfigError('BENCHLOG_PASSWORD_HASH is not a usable scrypt hash. Make one with: node scripts/hash-secret.ts password')
   }
 
-  const sessionSecret = need('BENCHLOG_SESSION_SECRET')
-  if (sessionSecret.length < 32 || new Set(sessionSecret).size < 10) {
+  const sessionSecret = owner ? '' : need('BENCHLOG_SESSION_SECRET')
+  if (!owner && (sessionSecret.length < 32 || new Set(sessionSecret).size < 10)) {
     throw new ConfigError('BENCHLOG_SESSION_SECRET is weak: use at least 32 random characters.')
   }
 
@@ -65,6 +69,7 @@ export function loadConfig(env: Record<string, string | undefined>): Config {
 
   return {
     dataDir,
+    owner,
     passwordHash,
     sessionSecret,
     agentTokenHash,

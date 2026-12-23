@@ -132,6 +132,6 @@ test('refuses bad settings, input and usage before sending anything', async () =
 test('an unreachable server fails and warns that an add is uncertain', async () => {
   const result = await run(['add', '-'], { env: { BENCHLOG_URL: 'http://127.0.0.1:1' }, stdin: JSON.stringify(ITEM) })
   assert.equal(result.code, 1)
-  assert.match(result.stderr, /Cannot reach Benchlog/)
+  assert.match(result.stderr, /Cannot reach Bencho/)
   assert.match(result.stderr, /search before trying again/)
 })

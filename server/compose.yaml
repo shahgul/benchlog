@@ -9,7 +9,15 @@ services:
     image: shahgul/benchlog:local
     container_name: benchlog
     restart: unless-stopped
-    env_file: .env.local
+    env_file:
+      # Optional: only the agent token hash lives here (scripts/host-setup.sh).
+      - path: .env.local
+        required: false
+    environment:
+      # Caddy signs people in with Tinyauth and passes the name on. No app password.
+      BENCHLOG_OWNER: shahgul
+      BENCHLOG_ORIGIN: https://bencho.shahgul.com
+      BENCHLOG_TRUST_PROXY: uniquelocal
     ports:
       - "127.0.0.1:3022:8787"
     read_only: true
