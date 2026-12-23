@@ -2,6 +2,10 @@
 
 Personal inventory for electronics (laptops, tablets, monitors, cameras, chargers, cables) with warranty tracking. Owner: ShahGul. Hosting target: Cloudflare Pages or an Oracle OCI VM. Repo: github.com/shahgul/benchlog.
 
+## Adding an item
+
+When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). No agent can save into Benchlog by itself yet, because the data lives in the owner's browser.
+
 ## Commands
 
 - `npm install` once, then `npm run dev` (http://localhost:5173)
