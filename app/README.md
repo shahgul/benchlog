@@ -1,4 +1,4 @@
-# Benchlog
+# Bencho
 
 A catalogue of everything you own that plugs in: laptops, PC parts, cameras, chargers and the drawer full of cables. Each one hangs as a drawing on a painted tool board, with a tag showing its name and main spec.
 
@@ -43,4 +43,10 @@ The working copy lives in your browser (IndexedDB), so it works offline. Without
 
 ## Design
 
-The tool board: enamel-painted pegboards, one dark ink outline, swing tags. Type is Bricolage Grotesque for headings and Onest for text.
+The tool board: enamel-painted pegboards, one dark ink outline, swing tags. Type is Bricolage Grotesque for headings and Onest for text. The app uses the full window width.
+
+Motion shows what changed: drawings drop onto the board and travel between pages, menu and filter highlights slide, and the logo plugs itself in. Reduced-motion settings turn it off.
+
+## Built with
+
+Vite, React and TypeScript, with plain CSS and Tailwind v4 (no preflight). `radix-ui` and `react-day-picker` for the dropdown and calendar, `motion` for movement, and two [React Bits](https://reactbits.dev) components in `src/components/bits/` (MIT + Commons Clause).

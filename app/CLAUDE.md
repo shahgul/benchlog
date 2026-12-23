@@ -13,6 +13,8 @@ When the owner says they bought or own something, follow [`.claude/skills/benchl
 
 ## Stack
 
+The product is called Bencho; the repository keeps the name benchlog.
+
 Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run as a view transition), idb-keyval for storage, vitest. Plain CSS with variables, plus Tailwind v4 without preflight for newer components (`src/styles/tailwind.css`). `motion`, `radix-ui` and `react-day-picker` for motion, dropdowns and the calendar. Fonts come from `@fontsource-variable` packages.
 
 ## Where things are
@@ -49,6 +51,8 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Use the full window width. Boards share each line by how much hangs on them.
 - Use React Bits and 21st.dev components, restyled to the tool board, and Tailwind v4 where it helps. No plain browser dropdowns or date pickers.
 - Page changes, opening and pressing are animated, and drawings travel between pages.
+- The matching sign-in page is the `bencho` theme in `shahgul-infrastructure` `compose/tinyauth/ui/`.
+- Merged to `main` on 2026-12-24; the owner deploys it later.
 
 ## Gotchas already hit
 
