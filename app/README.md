@@ -43,7 +43,7 @@ Everything is stored in your browser (IndexedDB), so it works offline and nothin
 
 ## Roadmap
 
-- "Signal" redesign: a darker, more modern look built around a glowing warranty cable (in progress, mockup first)
+- Tool board redesign: everything you own hangs as a drawing on a painted board ([approved mockup](mockups/toolboard.html), not applied to the app yet)
 - Sync across devices with a small API and database on the OCI VM (or Cloudflare D1 and R2), behind a login (after the redesign)
 - Installable PWA with warranty expiry notifications
 - QR labels that open an item's page when scanned
@@ -51,4 +51,4 @@ Everything is stored in your browser (IndexedDB), so it works offline and nothin
 
 ## Design
 
-The current look comes from an electronics bench: a green cutting-mat grid, label-maker tape for asset tags, and wire colours for categories. Type is Big Shoulders Display for headings and Bricolage Grotesque for text. It is being replaced by "Signal" (near-black surfaces, a luminous warranty cable, bento Overview); see `CLAUDE.md`.
+The current look comes from an electronics bench: a green cutting-mat grid, label-maker tape for asset tags, and wire colours for categories. Type is Big Shoulders Display for headings and Bricolage Grotesque for text. It is being replaced by the tool board design in [`mockups/toolboard.html`](mockups/toolboard.html); see `CLAUDE.md`.

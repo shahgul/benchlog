@@ -24,18 +24,21 @@ Vite, React 19, TypeScript, react-router-dom (BrowserRouter), idb-keyval for sto
 - `src/components/`: `Layout` (side rail, bottom nav on mobile), `Gauge` and `GaugeHero` (the warranty cable), `CableRow`, `ItemForm`, `EmptyBench`
 - `src/pages/`: Overview `/`, Items `/items` (filters live in the URL query), ItemPage `/items/:id`, ItemFormPages `/items/new` and `/items/:id/edit`, Timeline `/timeline`, Places `/places`, Backup `/backup`, NotFound
 
-## Owner decision, 2026-11-08: redesign to "Signal"
+## Owner decision, 2026-12-23: redesign to the tool board
 
-ShahGul wants a modern, one-of-a-kind look and says they will not open the app if they dislike how it looks and feels. This decision overrides the "no generic component-library look" and "no CSS framework" lines below. Binding points:
+The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a standalone file with fictional sample data. Open it in a browser and match it. It replaces "Signal" (`mockups/signal.html`, kept only as history). This decision overrides the design rules below wherever they differ. Binding points:
 
-- Direction is **Signal**: near-black surfaces, one luminous warranty cable per item (glows blue, then amber, then red as the warranty runs out; the plug drops out when it ends), a bento-grid Overview, warm paper-white only on item detail pages, dark by default with a real light theme via `html[data-scheme]`.
-- Libraries to use, via their MCP servers: shadcn (Radix primitives, dialogs, selects, command palette), Magic UI (Bento Grid, Border Beam, Number Ticker), React Bits (Dot Grid, Aurora or Dark Veil background), Aceternity (one hero effect). One effect per view; every animation stops under `prefers-reduced-motion`; WebGL backgrounds load lazily on Overview only and fall back to a static gradient on phones.
-- Tailwind v4 and `components.json` get added additively; keep the existing CSS-variable tokens.
-- The warranty cable stays the signature element. Colour is never the only status signal.
-- Order of work: approved mockup first (standalone file, `mockups/signal.html`), then apply to the app, then sync. Nothing is applied to the app until the owner approves the mockup.
+- Benchlog is about what you own. Every item hangs as a drawing on a painted tool board, grouped by kind.
+- Tags show the name and the main spec only. No price on tags.
+- Warranty is a minor detail: nothing about it on the main screen. It stays on the item page and in ask answers.
+- Keep the plug-and-socket logo, the drawings, the on-screen Add flow and ask search. Dark mode is off by default.
+- Items need new fields (`spec`, `art`, `use`) and categories for PC parts. The drawings are also in [`../.claude/skills/benchlog-add-item/stickers.mjs`](../.claude/skills/benchlog-add-item/stickers.mjs).
+- The mockup uses plain CSS and inline SVG, with Dela Gothic One and Atkinson Hyperlegible. In the app, load fonts through `@fontsource`.
+- The mockup has no Places, Timeline or Backup screens. Keep Backup, because the data lives only in the browser. Ask the owner before removing the other two.
+- Order of work: apply the design to the app, then sync.
 - When the redesign lands, rewrite the "Stack" and "Design rules" sections to match the code.
 
-## Design rules (current code, to be replaced by Signal)
+## Design rules (current code, to be replaced by the tool board)
 
 The look is currently an electronics bench.
 
@@ -59,7 +62,7 @@ The look is currently an electronics bench.
 
 ## Roadmap
 
-1. Signal redesign (see the owner decision above). Also fix: Overview says "things" (units) while Items says "items"; Timeline hides ended warranties until you scroll left; Items search placeholder is clipped; the "Bought" column header has no matching date; copy that says data stays in this browser must change once sync exists.
+1. Tool board redesign (see the owner decision above). Also fix: Overview says "things" (units) while Items says "items"; Timeline hides ended warranties until you scroll left; Items search placeholder is clipped; the "Bought" column header has no matching date; copy that says data stays in this browser must change once sync exists.
 2. Sync across devices, on hold until the redesign is done, design not yet approved. Draft: Node and Fastify plus SQLite on the OCI VM behind nginx, attachments as files on disk, one-user login with a session cookie (optional TOTP), a `rev` per item with per-field merge and edit-beats-delete, server-assigned asset tags, soft deletes, nightly backups. Keep the storage layer behind `useStore` so the app works offline and JSON export keeps working.
 3. Installable PWA with warranty expiry notifications
 4. QR labels that open `/items/:id` when scanned

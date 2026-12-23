@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Benchlog: The Collection</title>
+<meta name="claude:search" content="Design mockup of Benchlog, a personal inventory of electronics, PC parts and cables. Every item hangs as an illustration on a painted tool board, with a tag showing its name and main spec. You can add an item with a live preview, filter by how things are used, ask the board questions and switch to dark mode. All items are fictional sample data.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Dela+Gothic+One&display=swap">
+<script>try{if(localStorage.getItem('benchlog-theme')==='dark')document.documentElement.dataset.theme='dark'}catch(e){}</script>
+<style>
+:root{
+  color-scheme:light;
+  --ink:#29233a; --soft:#5a5268; --wall:#f3f0ec; --paper:#fffdf8; --line:#d8d1c8;
+  --ok:#1b7350; --soon:#ffb224; --out:#ad2a20;
+  --ring:#29233a; --bar:#29233a; --btn:#29233a; --btnt:#fff; --hover:#e3dcd4;
+  --head:"Dela Gothic One","Arial Black",sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,sans-serif;
+}
+/* one enamel colour per board: --b paint, --s painted outline and peg holes */
+.b-computers{--b:#efc863;--s:#cd9f31}
+.b-screens{--b:#a5c9d8;--s:#74a2b5}
+.b-parts{--b:#9cc2a4;--s:#6c9b77}
+.b-cameras{--b:#efb09c;--s:#cf8269}
+.b-power{--b:#cfc0dc;--s:#a18cb5}
+/* workshop lights off: the wall goes dark, boards dim, paper tags stay paper */
+:root[data-theme=dark]{color-scheme:dark;--ink:#f3eee6;--soft:#bdb4cc;--wall:#1c1828;--paper:#ece5d8;--line:#443d59;--ring:#ffd978;--bar:#0f0c18;--btn:#efc863;--btnt:#29233a;--hover:#39324d}
+[data-theme=dark] .b-computers{--b:#cfa544;--s:#a67d24}
+[data-theme=dark] .b-screens{--b:#7fa6b7;--s:#557f92}
+[data-theme=dark] .b-parts{--b:#7ba585;--s:#4e7a59}
+[data-theme=dark] .b-cameras{--b:#cf917d;--s:#a3604a}
+[data-theme=dark] .b-power{--b:#ac9ebe;--s:#7d6a92}
+.board,.row,.hero,.answer,.tag,.addf input,.addf select,.pick button,.eg button,.ask input{--ink:#29233a;--soft:#5a5268;color:var(--ink)}
+.board,.answer{--ring:#29233a}
+[data-theme=dark] .stand{background:var(--b)}
+*{box-sizing:border-box;margin:0}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--wall);color:var(--ink);font:17px/1.5 var(--body);padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+ul{list-style:none;padding:0}
+svg{display:block}
+h1,h2{font-family:var(--head);font-weight:400;line-height:1.15;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:clamp(28px,7.6vw,46px);letter-spacing:-.01em}
+h2{font-size:20px}
+:focus-visible{outline:3px solid var(--ring);outline-offset:3px;border-radius:6px}
+h1:focus{outline:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(14px,env(safe-area-inset-right)) 0 max(14px,env(safe-area-inset-left))}
+.lead{max-width:56ch;margin-top:8px}
+.lead a{padding:12px 0;font-weight:700}
+.num{font-variant-numeric:tabular-nums}
+
+/* header and thumb navigation */
+body>header{padding-top:env(safe-area-inset-top)}
+header .wrap{display:flex;align-items:center;gap:8px;min-height:64px}
+.icon{flex:none;width:48px;height:48px;display:grid;place-items:center;border:0;border-radius:10px;background:none;cursor:pointer}
+.icon svg{width:26px;height:26px}
+.icon .glow{opacity:0}
+.icon[aria-pressed=false] .glow{opacity:1}
+nav kbd{display:none}
+.logo{margin-right:auto;display:inline-flex;align-items:center;gap:11px;min-height:44px;font-family:var(--head);font-size:21px;text-decoration:none}
+.logo svg{width:36px;height:24px}
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);padding:6px max(8px,env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+nav a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;border-radius:10px;color:#fff;text-decoration:none;font-size:14px;line-height:1.2}
+nav svg{width:24px;height:24px}
+nav a[aria-current]{background:#efc863;color:#29233a;font-weight:700}
+nav a:focus-visible{outline-color:#fff;outline-offset:-3px}
+main{padding-top:10px}
+
+/* filter: takes everything else off the board */
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 10px}
+.pick button{min-height:44px;padding:0 13px;border:2px solid var(--ink);border-radius:8px;background:var(--paper);cursor:pointer;font-size:16px;display:flex;align-items:center;gap:8px}
+.pick button i{width:12px;height:12px;border-radius:50%;border:2px solid var(--ink);background:var(--k,transparent)}
+.pick button[aria-pressed=true]{background:var(--ink);color:#fff}
+[data-theme=dark] .pick button[aria-pressed=true]{background:#efc863;color:#29233a}
+.pick button[aria-pressed=true] i{border-color:#fff}
+.said{min-height:26px;color:var(--soft);margin-bottom:12px}
+
+/* boards */
+.boards{display:grid;gap:18px;max-width:620px;margin:0 auto}
+.board{background:var(--b);border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;min-width:0}
+.board>header{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 14px 11px;border-bottom:2.5px solid var(--ink)}
+.holes{background-image:radial-gradient(circle,var(--s) 2.3px,transparent 2.9px);background-size:18px 18px}
+.hang{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));column-gap:8px;padding:22px 10px 4px}
+.hang li{display:contents}
+.thing{grid-row:span 2;display:grid;grid-template-rows:subgrid;row-gap:0;padding-bottom:24px;text-decoration:none;min-width:0}
+.w2{grid-column:span 2}.w3{grid-column:span 3}.w4{grid-column:span 4}
+.art{position:relative;align-self:end;display:block}
+.art svg{width:100%;height:auto;overflow:visible}
+.art .live{position:relative;transition:transform .28s cubic-bezier(.2,.9,.3,1.2),opacity .2s}
+.art .sil{position:absolute;inset:0}
+.sil *{fill:var(--s)!important;stroke:var(--s)!important;stroke-width:9px}
+.sil .cable{stroke-width:18px;fill:none!important}
+@media(hover:hover){.thing:hover .live{transform:translate(-5px,-9px) rotate(-1.5deg)}}
+.thing:active .live{transform:translate(-5px,-9px) rotate(-1.5deg)}
+.thing.off .live{opacity:0;transform:translateY(-26px)}
+.thing.off .tag{visibility:hidden}
+
+/* the swing tag */
+.tag{position:relative;z-index:1;display:flex;flex-direction:column;justify-self:center;width:100%;max-width:170px;margin-top:12px;background:var(--paper);border:2px solid var(--ink);border-radius:9px 9px 4px 4px;font-size:14px;line-height:1.25}
+.tag::before{content:"";position:absolute;left:12px;bottom:calc(100% - 9px);width:2px;height:24px;background:var(--ink);transform:rotate(9deg);transform-origin:bottom}
+.spec{padding:4px 7px;border-radius:6px 6px 0 0;border-bottom:2px solid var(--ink);background:var(--b);font-weight:700;font-size:13px;line-height:1.25}
+.tag b,.tag span span{display:block;overflow-wrap:anywhere}
+.tag .txt{display:block;padding:5px 7px 7px}
+@media(max-width:1000px){.w2 .spec{padding:4px 5px}}
+
+.ends{margin-top:4px;font-size:15px;color:var(--soft)}
+
+/* long tags: search matches, related, and the warranty list you get by asking */
+.sec{margin-top:30px}
+.sec>h2{margin-bottom:4px}
+.sec>p{color:var(--soft);margin-bottom:12px}
+.sec>h2+.rows{margin-top:12px}
+.rows{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.row{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:84px;background:var(--paper);border:2px solid var(--ink);border-radius:12px;overflow:hidden;text-decoration:none;padding-right:12px}
+.row .pic{align-self:stretch;display:grid;place-items:center;background:var(--b);border-right:2px solid var(--ink);padding:8px}
+.row .pic svg{width:100%;height:62px}
+.row b{display:block;line-height:1.25}
+.row small{display:block;font-size:15px;color:var(--soft);line-height:1.35}
+.paid{text-align:right;font-size:14px;color:var(--soft);line-height:1.35}
+.paid strong{display:block;font-size:16px;color:var(--ink)}
+.all{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-weight:700}
+@media(hover:hover){.row:hover{background:#fff3cf}}
+
+/* recent: standing on the bench */
+.month{margin-top:28px}
+.month>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.bench{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));column-gap:0;margin-top:14px}
+.bench li{display:contents}
+.bench a{grid-row:span 2;display:grid;grid-template-rows:subgrid;row-gap:0;text-decoration:none;padding-bottom:20px;min-width:0}
+.stand{display:grid;place-items:end center;padding:0 14px;border-bottom:12px solid #b98554;box-shadow:0 2.5px 0 var(--ink);min-height:112px}
+.stand svg{width:100%;max-width:150px;max-height:120px;height:auto}
+.bench .cap{padding:12px 10px 0 2px;line-height:1.35}
+.cap b,.cap small{display:block}
+.cap small{font-size:15px;color:var(--soft)}
+@media(hover:hover){.bench a:hover b{text-decoration:underline}}
+
+/* item page */
+.back{display:inline-flex;align-items:center;min-height:44px;gap:8px;font-weight:700}
+.item{display:grid;gap:24px;margin-top:4px}
+.hero{border:2.5px solid var(--ink);border-radius:14px;background-color:var(--b);padding:34px 20px 26px;display:grid;justify-items:center;align-content:center;align-self:start}
+.hero .art{width:min(100%,calc(var(--w)*1.55px))}
+dl{margin-top:18px;border-top:2px solid var(--ink)}
+dl div{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--soft)}dd{overflow-wrap:anywhere;font-weight:700}
+.note{margin-top:20px}
+.inv{margin-top:20px;display:flex;gap:14px;align-items:center;border:2px dashed var(--soft);border-radius:10px;padding:14px}
+.inv svg{width:44px;flex:none}
+
+/* add an item: the form beside the peg it will hang on */
+.adder{display:grid;gap:22px;margin-top:18px;max-width:860px}
+.addf{display:grid;gap:14px;min-width:0}
+.addf label{display:grid;gap:5px;font-weight:700}
+.addf input,.addf select{width:100%;min-width:0;min-height:52px;border:2.5px solid #29233a;border-radius:10px;background:var(--paper);padding:0 12px;font:17px var(--body)}
+.addf summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.addf details[open]>label{margin-bottom:14px}
+.addf .go{min-height:56px;border:0;border-radius:12px;background:var(--btn);color:var(--btnt);font-weight:700;cursor:pointer}
+.peg{justify-items:center;display:grid;padding:28px 16px 20px;border:2.5px solid var(--ink);border-radius:14px;background-color:var(--b);align-self:start;order:-1}
+.peg .art{width:min(70%,220px)}
+@media(min-width:760px){.adder{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px}.peg{order:0}}
+
+/* ask */
+.ask{display:flex;gap:8px;margin-top:4px}
+.ask input{flex:1;min-width:0;height:58px;border:2.5px solid var(--ink);border-radius:12px;background:var(--paper);padding:0 14px;font-size:18px}
+.ask input::placeholder{color:var(--soft)}
+.ask button{min-width:64px;height:58px;border:0;border-radius:12px;background:var(--btn);color:var(--btnt);font-weight:700;cursor:pointer}
+.eg{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.eg button{min-height:44px;padding:6px 14px;text-align:left;border:0;border-radius:8px;background:#e3dcd4;cursor:pointer}
+.answer{margin-top:22px;max-width:860px;border:2.5px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--b);display:grid}
+.answer .say{background:var(--paper);padding:18px;border-bottom:2.5px solid var(--ink)}
+.answer .say p:first-child{font:400 clamp(23px,6.4vw,32px)/1.22 var(--head);text-wrap:balance}
+.answer .say p+p{margin-top:8px}
+.answer a{display:grid;justify-items:center;padding:22px 16px 18px;text-decoration:none}
+.answer .art{width:min(74%,210px)}
+/* sheet from the bottom on a phone, palette on a desktop */
+#askbox{position:fixed;inset:auto 0 0;margin:0;width:100%;max-width:none;height:88vh;height:88dvh;max-height:none;border:0;border-top:2.5px solid var(--ink);border-radius:18px 18px 0 0;background:var(--wall);color:var(--ink);padding:0;overflow:hidden}
+#askbox::backdrop{background:#14101fa6}
+#askbox[open]{animation:rise .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{transform:translateY(40px)}}
+.sheet{height:100%;display:flex;flex-direction:column}
+.top{flex:none;padding:8px max(14px,env(safe-area-inset-right)) 12px max(14px,env(safe-area-inset-left))}
+.top>div{display:flex;align-items:center;justify-content:space-between}
+.top h2:focus{outline:none}
+#res{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px max(14px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+#res .eg{margin-top:4px}#res .sec{margin-top:22px}#res .answer{margin-top:6px}
+html:has(#askbox[open]){overflow:hidden}
+
+@media(min-width:760px){
+  body{padding-bottom:60px}
+  .wrap{padding:0 max(28px,env(safe-area-inset-right)) 0 max(28px,env(safe-area-inset-left))}
+  header .wrap{min-height:84px}
+  nav{position:static;background:none;padding:0;display:flex;gap:4px}
+  nav a{flex-direction:row;gap:8px;color:var(--ink);padding:0 14px;min-height:46px;font-size:17px}
+  nav a:not([aria-current]):hover,.icon:hover{background:var(--hover)}
+  nav kbd{display:inline;font:14px var(--body);border:1.5px solid currentColor;border-radius:5px;padding:1px 6px}
+  nav a:focus-visible{outline-color:var(--ring);outline-offset:2px}
+  .boards{grid-template-columns:1fr 1fr;max-width:none;gap:22px}
+  .b-parts.board{grid-column:1/-1}
+  .b-parts .hang{grid-template-columns:repeat(12,minmax(0,1fr))}
+  .hang{padding:28px 18px 8px;column-gap:16px}
+  .rows{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #askbox .rows{grid-template-columns:minmax(0,1fr)}
+  #askbox{inset:9vh 0 auto;margin:0 auto;width:680px;height:auto;border:2.5px solid var(--ink);border-radius:16px}
+  .sheet{height:auto;max-height:78vh}
+  .top{padding:10px 18px 14px}#res{padding:4px 18px 22px}
+  .bench{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+  .item{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:44px}
+  .hero{min-height:420px;position:sticky;top:24px}
+  .answer{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .answer .say{border-bottom:0;border-right:2.5px solid var(--ink);padding:28px;align-content:center;display:grid}
+  .answer a{align-content:center}
+}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+::view-transition-group(held){animation-duration:.36s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .thing:hover .live,.thing:active .live{transform:none}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="logo" href="#home"><svg viewBox="0 0 30 20" aria-hidden="true"><rect x="0" y="4" width="10" height="12" rx="3" fill="currentColor"/><rect x="9" y="7" width="7" height="2" rx="1" fill="currentColor"/><rect x="9" y="11" width="7" height="2" rx="1" fill="currentColor"/><rect x="21" y="2" width="9" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>Benchlog</a>
+  <nav aria-label="Main">
+    <a href="#home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 3v5h3V3M14 3v10h3V3"/></svg>Board</a>
+    <a href="#recent"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 8l3-4h12l3 4v12H3zM3 8h18M10 8v5h4V8"/></svg>Recent</a>
+    <a href="#add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Add</a>
+    <a href="#ask"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>Ask <kbd>Ctrl K</kbd></a>
+  </nav>
+  <button class="icon" id="lamp" type="button" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v5M4 15a8 8 0 0 1 16 0z"/><path class="glow" d="M12 18v3M6.500 18l-1.500 2.500M17.500 18l1.500 2.500"/></svg></button>
+</div></header>
+<main class="wrap" id="view"></main>
+<dialog id="askbox" aria-labelledby="askh"><div class="sheet">
+  <div class="top"><div><h2 id="askh" tabindex="-1" autofocus>Ask the board</h2><button class="icon" id="shut" type="button" aria-label="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button></div>
+  <form class="ask" role="search"><input id="q" type="search" enterkeyhint="search" autocomplete="off" aria-label="Search or ask about something you own" placeholder="Try: monitor"><button>Ask</button></form></div>
+  <div id="res" aria-live="polite"></div>
+</div></dialog>
+
+<script>
+/* ---------- illustration kit: flat paint, one ink line, units match the board ---------- */
+const K='#29233a',W='#fffdf8',S='#c8ccd4',D='#474c63',M='#6b7189',O='#e2603a',Y='#f4bd3d',G='#3b8a68',B='#4a78b8',A='#8cc3dc',N='#a9dac9';
+const r=(x,y,w,h,q,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+const c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+const p=(d,f='none')=>`<path d="${d}" fill="${f}"/>`;
+const flat=(d,f)=>`<path d="${d}" fill="${f}" stroke="none"/>`;
+const tube=(d,w,f)=>`<path class="cable" d="${d}" fill="none" stroke-width="${w+5}"/><path class="cable" d="${d}" fill="none" stroke="${f}" stroke-width="${w}"/>`;
+const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const fan=(x,y,q,f)=>c(x,y,q,f)+rep(7,i=>`<path transform="rotate(${i*360/7} ${x} ${y})" d="M${x} ${y-6}Q${x+q*.55} ${y-q*.5} ${x+q*.2} ${y-q+4}" fill="none"/>`)+c(x,y,q*.24,Y);
+const stick=(x,y,f)=>r(x+6,y+38,158,10,0,Y)+p(`M${x} ${y+10}l10-8h40l6 6h58l6-6h40l10 8v30h-170z`,f)+r(x+58,y+18,54,12,2,W)+rep(12,i=>p(`M${x+17+i*12.5} ${y+43}v4`));
+const ring=(x,y,q)=>`M${x} ${y-q}a${q} ${q} 0 1 1-.1 0`;
+const ART={
+laptop:[210,136,()=>r(30,5,150,100,8,D)+r(38,13,134,82,3,A)+flat('M39 74L104 14h30L50 94H39z','#b9deec')+r(92,40,66,40,3,W)+p('M101 52h46M101 62h32')+p('M12 105h186l8 16q0 10-10 10H14q-10 0-10-10z',S)+p('M84 105h42l-5 8H89z',W)],
+phone:[100,150,()=>r(22,4,56,140,11,O)+r(28,10,44,128,6,'#f8e6c9')+c(50,18,2,K)+r(34,34,32,24,4,Y)+rep(6,i=>r(34+i%3*12,68+(i/3|0)*13,8,8,2,[G,B,O,A,Y,N][i]))+p('M42 130h16')],
+tablet:[150,118,()=>r(5,6,140,106,10,D)+r(15,15,120,88,3,W)+p('M30 78q14-46 30-14t24-8 16-20')+c(108,40,9,Y)+p('M30 90h50')],
+server:[150,104,()=>r(24,84,18,12,3,D)+r(108,84,18,12,3,D)+r(8,16,134,72,14,W)+p('M8 42h134')+rep(7,i=>p(`M${33+i*14} 25v8`))+c(28,64,8,G)+r(50,58,17,12,2,B)+r(74,58,17,12,2,B)+r(98,60,14,8,4,K)+c(126,64,2.5,O)],
+monitor:[210,160,()=>r(97,118,16,26,0,S)+p('M64 154q0-12 12-12h58q12 0 12 12z',S)+r(5,4,200,118,8,D)+r(13,12,184,100,3,N)+c(154,40,14,Y)+p('M13 112V84l36-34 36 36 22-20 46 46z',G)+p('M107 66l26-20 64 50v16h-44z','#5fae8a')],
+webcam:[100,86,()=>p('M36 46h28l7 20H29z',S)+r(20,64,60,14,5,D)+r(8,8,84,42,21,D)+c(50,29,15,W)+c(50,29,8,B)+c(47,26,1.5,W)+c(78,29,2.5,O)],
+keyboard:[210,88,()=>r(4,8,202,74,9,W)+rep(3,j=>rep(12,i=>r(13+i*15.6,16+j*15.6,12,12,2.5,j==0&&i==0?O:j==2&&i==11?Y:i>10||i==0?S:'#eee8f3')))+r(13,62.8,28,12,2.5,S)+r(45,62.8,90,12,2.5,A)+r(139,62.8,28,12,2.5,S)+r(172,62.8,12,12,2.5,S)+r(187,62.8,12,12,2.5,S)],
+mouse:[100,112,()=>r(20,6,60,100,30,Y)+p('M50 6v42M20 48q30 12 60 0')+r(45,18,10,20,5,O)],
+gpu:[210,108,()=>r(48,82,82,14,1,Y)+rep(9,i=>p(`M${56+i*8} 90v5`))+r(166,6,26,12,2,K)+r(14,14,190,72,9,D)+p('M96 14l22 72h12L108 14z',O)+fan(62,50,29,M)+fan(162,50,29,M)+r(4,4,11,100,2,S)+p('M9.500 22v14M9.500 46v14')],
+cpu:[100,100,()=>rep(7,i=>r(20+i*9.300,4,5,92,1,Y)+r(4,20+i*9.300,92,5,1,Y))+r(10,10,80,80,6,G)+r(22,22,56,56,7,S)+p('M32 40h24M32 50h34M32 60h16')+p('M14 86v-9l9 9z',Y)],
+motherboard:[150,152,()=>r(8,5,134,142,6,'#3d7f86')+r(3,16,24,54,3,S)+r(40,24,44,44,4,S)+r(50,34,24,24,2,W)+rep(4,i=>r(95+i*10,20,6,58,1,i%2?Y:W))+r(26,90,78,9,2,W)+r(26,106,56,8,2,K)+r(26,124,78,9,2,W)+r(112,96,22,26,3,O)+c(16,140,2.5,S)+c(134,140,2.5,S)+c(134,12,2.5,S)],
+cooler:[150,140,()=>tube('M32 104q0 22 26 22h34q26 0 26-22',6,'#d08a58')+r(8,10,42,98,3,S)+r(100,10,42,98,3,S)+rep(7,i=>p(`M8 ${22+i*12}h42M100 ${22+i*12}h42`))+r(54,4,42,110,5,'#3d7f86')+p('M62 14l26 40-26 40M88 14L62 54l26 40')+c(75,54,8,Y)+r(48,122,54,14,3,S)],
+ram:[210,80,()=>stick(34,0,D)+stick(6,27,O)],
+ssd:[100,52,()=>r(86,14,11,24,0,Y)+r(4,8,84,36,3,G)+r(12,15,24,22,2,K)+r(42,15,24,22,2,K)+r(72,18,9,9,1,S)+c(5,26,3.500,W)],
+psu:[150,108,()=>r(6,8,138,92,7,D)+c(58,54,37,M)+c(58,54,25,M)+c(58,54,13,M)+p('M58 17v74M21 54h74')+r(108,22,24,14,3,O)+p('M120 26v6')+r(106,50,28,32,5,W)+p('M114 60v5M126 60v5M120 70v5')],
+hdd:[150,122,()=>r(20,5,110,112,7,S)+c(72,54,42,W)+c(72,54,28,W)+c(72,54,11,M)+p('M116 104L78 66l8-5 38 32z',Y)+c(115,100,8,D)+c(28,13,2,K)+c(122,13,2,K)+c(28,109,2,K)],
+camera:[150,116,()=>r(112,20,18,12,3,O)+r(18,24,18,8,2,S)+p('M8 30h38l9-18h40l9 18h38v74q0 7-7 7H15q-7 0-7-7z',D)+p('M8 30h38l9-18h40l9 18h38v14H8z',S)+c(75,68,34,M)+c(75,68,24,K)+c(75,68,16,B)+flat(ring(68,62,4),W)+r(120,52,14,8,2,Y)],
+lens:[150,112,()=>r(6,28,16,56,2,S)+r(20,18,58,76,4,D)+rep(5,i=>p(`M${30+i*9} 28v56`))+r(84,8,46,96,5,D)+r(75,14,11,84,2,O)+p('M96 34h14M96 44h22')+`<ellipse cx="130" cy="56" rx="13" ry="48" fill="${A}"/>`+flat('M126 24q-7 28-2 50 0-28 2-50z',W)],
+headphones:[150,146,()=>tube('M29 94V68a46 46 0 0 1 92 0v26',10,D)+r(34,80,16,52,8,K)+r(100,80,16,52,8,K)+r(10,76,30,60,14,G)+r(110,76,30,60,14,G)+p('M20 92v28M130 92v28')],
+mic:[150,150,()=>r(70,92,10,36,1,S)+tube('M42 50v14a33 33 0 0 0 66 0V50',5,D)+r(53,5,44,80,22,S)+rep(4,i=>p(`M${62+i*9} 14v30`))+r(53,48,44,10,0,O)+c(75,70,4,K)+r(38,128,74,16,8,D)],
+earbuds:[100,96,()=>r(26,20,11,30,5,W)+c(33,16,11,W)+c(29,16,4,K)+r(63,20,11,30,5,W)+c(67,16,11,W)+c(71,16,4,K)+r(12,38,76,52,20,B)+p('M12 60h76')+c(50,72,2.500,Y)],
+speaker:[210,112,()=>tube('M190 30q22 24 0 52',5,Y)+r(5,14,192,88,24,O)+r(20,28,162,60,14,'#b94727')+rep(12,i=>p(`M${32+i*12.500} 40v36`))+r(80,7,44,9,4,D)+r(76,50,50,16,3,W)],
+ups:[150,140,()=>r(34,126,20,9,2,K)+r(96,126,20,9,2,K)+r(24,5,102,123,9,D)+r(40,20,70,32,4,N)+r(50,29,26,14,2,W)+r(53,32,13,8,0,G)+p('M88 32v8M96 32v8')+c(75,73,11,O)+p('M75 68v5')+rep(3,i=>p(`M48 ${98+i*9}h54`))],
+usbcable:[150,132,()=>tube('M75 106q26 14 42-2',7,O)+tube(ring(72,60,48),7,O)+tube(ring(74,60,37),7,O)+tube(ring(72,62,26),7,O)+tube('M46 62q-18 40-26 48',7,O)+r(112,84,18,26,5,S)+r(116,74,10,11,3,W)+r(10,104,18,20,5,S)+r(62,4,22,42,4,K)],
+dpcable:[100,112,()=>tube('M50 84q20 12 30 6',6,M)+tube(ring(48,46,35),6,M)+tube(ring(50,46,25),6,M)+tube(ring(48,48,15),6,M)+tube('M16 58v26',6,M)+r(5,82,22,16,3,K)+p('M9 98h14v9H9z',S)+r(72,76,22,20,3,K)+p('M76 96h14v9H76z',S)+r(41,4,16,32,3,Y)],
+charger:[100,100,()=>r(30,5,8,22,2,S)+r(62,5,8,22,2,S)+r(16,22,68,72,14,W)+r(34,40,32,9,4.500,K)+r(34,56,32,9,4.500,K)+r(38,73,24,11,1,O)],
+powerbank:[100,136,()=>r(36,2,28,12,3,S)+r(18,9,64,122,12,B)+p('M54 38L36 70h13l-4 26 19-34H51z',Y)+rep(4,i=>c(35+i*10,117,2.800,i<3?W:B))]
+};
+const pic=(it,cls='')=>{const a=ART[it.art];return `<svg class="${cls}" viewBox="0 0 ${a[0]} ${a[1]}" aria-hidden="true"><g stroke="${K}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${a[2]()}</g></svg>`};
+const hung=it=>`<span class="art" data-art="${it.id}">${pic(it,'sil')}${pic(it,'live')}</span>`;
+
+/* ---------- fictional sample data ---------- */
+const GROUPS=[['computers','Computers'],['screens','Screens and desk'],['parts','PC parts'],['cameras','Cameras and audio'],['power','Power and cables']];
+const ITEMS=[
+// art, group, span, kind, name, model, serial, bought, store, price, warranty end, kept, notes, related, extra search words
+['laptop','computers',4,'Laptop','Orvane Slate 14','SL14-7R32','OV7R-20418-KX','2025-06-14','Lumenrow',124900,'2028-06-13','Desk, left side','Three year cover, battery included for the first year only.',[25,24,5],'notebook computer'],
+['phone','computers',2,'Phone','Nubrel P8','NP8-256','NB8-55170-QD','2026-01-09','Dabbawick',42999,'2027-01-08','Pocket','Volume button sticks now and then. Get it checked before cover ends.',[25,21,27],'mobile smartphone'],
+['tablet','computers',3,'Tablet','Nubrel Leaf 11','LF11-W','NB4-90233-TR','2024-10-21','Dabbawick',31499,'2025-10-20','Living room shelf','Used for reading. Small scratch near the camera.',[25],'slate ereader'],
+['server','computers',3,'Mini server','Halmek Nook','NK-4C16','HM16-00784-ZL','2026-08-02','Partsgully',38750,'2028-08-01','Under the router','Runs backups every night.',[16,23],'mini pc computer home server nas'],
+['monitor','screens',4,'Monitor','Pellora Plane 27','PP27-4K','PL27-61902-AH','2025-03-05','Lumenrow',34990,'2028-03-04','Desk, on the arm','27 inch 4K. Panel cover includes dead pixels.',[26,1,9],'screen display 4k'],
+['webcam','screens',2,'Webcam','Tindra Peek','PK-1080','TD10-33761-VE','2024-02-11','Dabbawick',6499,'2026-02-10','Clipped to the monitor','Privacy shutter is loose but works.',[5],'camera video'],
+['keyboard','screens',4,'Keyboard','Quillar K75','K75-TAC','QL75-48820-MB','2026-11-12','Lumenrow',8990,'2027-11-11','Desk','Tactile switches. Spare keycaps are in the top drawer.',[8,24],'mechanical'],
+['mouse','screens',2,'Mouse','Quillar Drift','DR-2','QLD2-10957-PS','2025-01-16','Lumenrow',4299,'2027-01-15','Desk','Left button double clicks sometimes. Claim it before the date.',[7],'wireless'],
+['gpu','parts',4,'Graphics card','Kestrix Vanta 16','VT-16G','KX16-77302-WN','2026-12-06','Partsgully',64500,'2029-12-05','In its box, wardrobe','Keep the box, the warranty needs it.',[10,11,15],'gpu video card graphics'],
+['cpu','parts',2,'Processor','Corvid C12','C12-4700','CV12-29046-FJ','2026-12-06','Partsgully',37800,'2029-12-05','In its box, wardrobe','12 cores. Cooler bought separately.',[12,11],'cpu chip'],
+['motherboard','parts',3,'Motherboard','Damsol B9 Frame','B9-ATX','DS09-83315-RU','2026-12-12','Partsgully',21400,'2029-12-11','In its box, wardrobe','Four memory slots, two in use once built.',[10,13,14],'mainboard mobo'],
+['cooler','parts',3,'Cooler','Fennick Twin','FT-140','FN14-40617-BC','2026-12-12','Partsgully',8250,'2032-12-11','In its box, wardrobe','Air cooler, 160 mm tall.',[10],'fan heatsink air'],
+['ram','parts',4,'Memory','Strell 32 GB kit','ST5-2X16','ST32-65508-GY','2026-11-27','Kharid Corner',17600,'2036-11-26','Parts drawer 1','Two sticks of 16 GB. Claim as a pair.',[11],'ram stick sticks'],
+['ssd','parts',2,'SSD','Strell Dart 2 TB','DT-2000','STD2-17439-LK','2025-09-18','Kharid Corner',13900,'2030-09-17','Inside the laptop','Moves to the new build later.',[1,11],'storage drive nvme disk'],
+['psu','parts',3,'Power supply','Voskin 850','VK-850G','VK85-92276-HT','2026-10-30','Partsgully',12450,'2036-10-29','Parts drawer 3','850 W, fully modular. All cables are in the bag.',[9,11],'psu smps'],
+['hdd','parts',3,'Hard drive','Barrow 4 TB','BR-4000','BR40-05521-NM','2020-05-19','Kharid Corner',8100,'2023-05-18','Inside the mini server','Old. Backups only, nothing that lives here alone.',[4],'hdd storage disk'],
+['camera','cameras',3,'Camera','Ilkar M5','M5-BODY','IK05-38094-CP','2022-11-03','Lumenrow',98000,'2024-11-02','Dry cabinet','Shutter count around 21,000.',[18],'body photo mirrorless'],
+['lens','cameras',3,'Lens','Ilkar 35 mm f/2','IK35-F2','IKL3-71163-DV','2023-12-30','Lumenrow',46500,'2026-12-29','Dry cabinet','Focus ring feels gritty. Send it in this week.',[17],'35mm prime glass'],
+['headphones','cameras',3,'Headphones','Murrow Hush','HU-1','MR01-54428-SA','2025-08-08','Dabbawick',22990,'2026-08-07','Hook by the desk','Ear pads replaced in October.',[20],'headset over ear'],
+['mic','cameras',3,'Microphone','Murrow Desk Mic','DM-U','MRD1-26690-JE','2025-07-20','Dabbawick',11200,'2027-07-19','Desk drawer','USB only.',[19,24],'mic'],
+['earbuds','cameras',2,'Earbuds','Murrow Pips','PI-3','MRP3-80142-XO','2026-09-15','Dabbawick',7999,'2027-09-14','Bag, front pocket','Blue case.',[2],'earphones buds'],
+['speaker','cameras',4,'Speaker','Murrow Brick','BK-20','MRB2-11875-IW','2021-02-27','Bought used',2500,null,'Kitchen','No bill came with it.',[2],'bluetooth'],
+['ups','power',3,'UPS','Voskin Reserve 1000','RS-1000','VKR1-47003-EG','2024-04-10','Partsgully',7300,'2026-04-09','Under the desk','Battery lasts about 9 minutes now.',[4,5],'battery backup inverter'],
+['usbcable','power',3,'USB-C cable','Tindra Cord 2 m','CD-C2-240','Not printed','2026-10-18','Kharid Corner',899,null,'Cable drawer','240 W charging, but slow for data.',[25,1],'usb wire lead'],
+['charger','power',2,'Charger','Tindra Cube 100','CB-100','TDC1-69217-YA','2026-07-22','Dabbawick',4499,'2028-01-21','Bag, side pocket','Two USB-C ports and one USB-A. Runs the laptop.',[24,1,2],'adapter gan 100w power brick'],
+['dpcable','power',2,'Display cable','Pellora Link','LK-DP14','Not printed','2025-03-05','Lumenrow',1250,null,'Behind the desk','1.5 m, handles 4K at 144 Hz.',[5,9],'displayport dp wire lead'],
+['powerbank','power',2,'Power bank','Tindra Cell 20','CL-20K','TDL2-08856-UF','2023-06-12','Dabbawick',3299,'2024-06-11','Travel pouch','Holds roughly 60% of what it used to.',[24,2],'battery powerbank portable']
+];
+// key specs, where it is now (short, for the tag), how it is used; same order as above
+const NOW=[
+['14 in, 32 GB', 'Desk', 'use'],
+['256 GB', 'Pocket', 'carry'],
+['11 in, 128 GB', 'Living room', 'use'],
+['4 cores, 16 GB', 'Under router', 'use'],
+['27 in, 4K, 144 Hz', 'Desk, on the arm', 'use'],
+['1080p, USB', 'On monitor', 'use'],
+['75%, tactile', 'Desk', 'use'],
+['Wireless', 'Desk', 'use'],
+['16 GB GDDR7', 'Wardrobe, boxed', 'build'],
+['12 cores, 4.7 GHz', 'Wardrobe, boxed', 'build'],
+['ATX, DDR5', 'Wardrobe, boxed', 'build'],
+['160 mm, air', 'Wardrobe, boxed', 'build'],
+['32 GB DDR5-6000', 'Parts drawer 1', 'build'],
+['2 TB NVMe', 'In the laptop', 'use'],
+['850 W, modular', 'Parts drawer 3', 'build'],
+['4 TB, 3.5 in', 'In the mini server', 'use'],
+['24 MP, full frame', 'Dry cabinet', 'store'],
+['f/2, 55 mm filter', 'Dry cabinet', 'store'],
+['Bluetooth, ANC', 'Hook by the desk', 'use'],
+['USB, cardioid', 'Desk drawer', 'store'],
+['ANC, USB-C case', 'Bag', 'carry'],
+['20 W, Bluetooth', 'Kitchen', 'use'],
+['1000 VA', 'Under the desk', 'use'],
+['240 W, USB 2.0', 'Cable drawer', 'store'],
+['100 W GaN', 'Bag', 'carry'],
+['1.5 m, DP 1.4', 'Behind desk', 'use'],
+['20,000 mAh', 'Travel pouch', 'carry']
+];
+ITEMS.forEach((a,i,all)=>{const [art,group,span,kind,name,model,serial,bought,store,price,end,kept,notes,rel,words]=a,[spec,at,use]=NOW[i];all[i]={id:i+1,spec,at,use,art,group,span,kind,name,model,serial,bought,store,price,end,kept,notes,rel,words}});
+const USES=[['all','All'],['use','In use'],['carry','Carried'],['store','Stored'],['build','For the new build']];
+
+/* ---------- dates and warranty state ---------- */
+const T=d=>Date.parse(d+'T00:00:00Z'),TODAY=T('2026-12-23');
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const date=d=>{const [y,m,x]=d.split('-');return `${+x} ${MON[m-1]} ${y}`};
+const my=d=>MON[+d.slice(5,7)-1]+' '+d.slice(0,4);
+const rs=n=>n?'₹'+n.toLocaleString('en-IN'):'Not given';
+const nf=n=>n.toLocaleString('en-IN');
+const dd=n=>n===1?'1 day':nf(n)+' days';
+ITEMS.forEach(i=>{i.days=i.end?Math.round((T(i.end)-TODAY)/864e5):null;i.st=!i.end?'none':i.days<0?'expired':i.days<=30?'soon':'covered'});
+const get=id=>ITEMS.find(i=>i.id===+id);
+const live=ITEMS.filter(i=>i.end&&i.days>=0).sort((a,b)=>a.days-b.days);
+const dead=ITEMS.filter(i=>i.st==='expired').sort((a,b)=>b.days-a.days);
+const bare=ITEMS.filter(i=>i.st==='none'),soon=live.filter(i=>i.st==='soon');
+const newest=[...ITEMS].sort((a,b)=>T(b.bought)-T(a.bought)||a.id-b.id);
+const sentence=i=>i.st==='none'?'No warranty on this one.':i.st==='expired'?`Expired on ${date(i.end)}, ${dd(-i.days)} ago.`:`Covered until ${date(i.end)}, ${dd(i.days)} left.`;
+const esc=s=>s.replace(/[&<>"]/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[x]);
+
+/* ---------- pieces ---------- */
+const tag=i=>`<span class="tag"><span class="spec num">${i.spec}</span><span class="txt"><b>${i.name}</b></span></span>`;
+const strip=(i,cls,sub,end)=>`<li><a class="row b-${i.group}${cls}" href="#item-${i.id}"><span class="pic" data-art="${i.id}">${pic(i)}</span><span><b>${i.kind}</b><small>${i.name}</small><small>${sub}</small></span>${end}</a></li>`;
+const row=i=>strip(i,'',`${i.spec}<br>${i.at}`,`<span class="paid num"><strong>${rs(i.price)}</strong>${my(i.bought)}</span>`);
+const coverRow=i=>strip(i,'',`${i.st==='none'?'No warranty':i.days<0?'Expired '+date(i.end):'Covered to '+date(i.end)}<br>${i.at}`,'');
+const rows=(l,f=row)=>`<ul class="rows">${l.map(i=>f(i)).join('')}</ul>`;
+
+/* ---------- adding an item (kept only until reload) ---------- */
+const KINDS=[...new Map(ITEMS.map(i=>[i.kind,{kind:i.kind,art:i.art,group:i.group,span:i.span}])).values()];
+let draft={kind:KINDS[0].kind,use:'use',bought:'2026-12-23'},fresh=0;
+window.claude?.hot?.snapshot(()=>draft);
+window.claude?.hot?.ready?.(d=>{if(d&&d.kind){draft=d;setTimeout(()=>{if(location.hash==='#add')draw('add',true)})}});
+function made(){
+  const f=draft,k=KINDS.find(x=>x.kind===f.kind)||KINDS[0],t=(v,d)=>esc((v||'').trim())||d;
+  const bought=f.bought||'2026-12-23',months=+f.months||0;
+  let end=null;if(months){const d=new Date(T(bought));d.setUTCMonth(d.getUTCMonth()+months);end=d.toISOString().slice(0,10)}
+  const days=end?Math.round((T(end)-TODAY)/864e5):null,at=t(f.where,'Not placed yet');
+  return{...k,id:ITEMS.length+1,name:t(f.name,'Name'),spec:t(f.spec,'Main spec'),at,kept:at,use:f.use,bought,price:+f.price||0,store:t(f.store,'Not given'),serial:t(f.serial,'Not given'),model:'Not given',notes:'No notes yet.',rel:[],words:'',end,days,st:!end?'none':days<0?'expired':days<=30?'soon':'covered'};
+}
+const preview=()=>{const i=made();return hung(i)+tag(i)};
+function addItem(){
+  const i=made();ITEMS.push(i);fresh=i.id;
+  newest.push(i);newest.sort((a,b)=>T(b.bought)-T(a.bought)||a.id-b.id);
+  (!i.end?bare:i.days<0?dead:live).push(i);
+  draft={kind:draft.kind,use:'use',bought:'2026-12-23'};filter='all';location.hash='#item-'+i.id;
+}
+
+/* ---------- views ---------- */
+let filter='all',query='';
+const V={
+home(){
+  const n=newest[0];
+  return `<h1 tabindex="-1">${ITEMS.length} things on the board</h1>
+  <p class="lead">Newest is the <a href="#item-${n.id}">${n.kind.toLowerCase()}, ${date(n.bought)}</a>.</p>
+  <div class="pick" role="group" aria-label="Show by where it is now">${USES.map(([u,t])=>`<button type="button" data-f="${u}" aria-pressed="false">${t} <span class="num">${u==='all'?ITEMS.length:ITEMS.filter(i=>i.use===u).length}</span></button>`).join('')}</div>
+  <p class="said" aria-live="polite"></p>
+  <div class="boards">${GROUPS.map(([g,t])=>{const l=ITEMS.filter(i=>i.group===g);return `<section class="board b-${g}" aria-labelledby="g-${g}"><header><h2 id="g-${g}">${t}</h2><span class="num">${l.length} things</span></header><ul class="hang holes">${l.map(i=>`<li><a class="thing w${i.span}" data-use="${i.use}" href="#item-${i.id}">${hung(i)}${tag(i)}</a></li>`).join('')}</ul></section>`}).join('')}</div>`},
+recent(){
+  const l=newest.filter(i=>i.bought>='2026-01-01'),by={};l.forEach(i=>(by[i.bought.slice(0,7)]??=[]).push(i));
+  const sum=x=>rs(x.reduce((a,i)=>a+i.price,0));
+  return `<h1 tabindex="-1">New on the bench</h1><p class="lead">${l.length} things bought in 2026, ${sum(l)} in all.</p>
+  ${Object.entries(by).map(([m,x])=>`<section class="month"><div><h2>${MON[+m.slice(5)-1]} ${m.slice(0,4)}</h2><span class="num">${sum(x)}</span></div><ul class="bench">${x.map(i=>`<li><a href="#item-${i.id}"><span class="stand b-${i.group}" data-art="${i.id}">${pic(i)}</span><span class="cap"><b>${i.kind}</b><small>${i.name}</small><small>${date(i.bought)}</small><span class="num">${rs(i.price)}</span></span></a></li>`).join('')}</ul></section>`).join('')}`},
+add(){
+  const f=draft,opt=(v,t,sel)=>`<option value="${v}"${v===sel?' selected':''}>${t}</option>`;
+  const inp=(n,t,extra='')=>`<label>${t}<input name="${n}" value="${esc(f[n]||'')}" autocomplete="off" ${extra}></label>`;
+  return `<h1 tabindex="-1">Hang something new</h1><p class="lead">Or tell any agent what you bought, and it fills this in.</p>
+  <div class="adder"><form class="addf" id="addf">
+  <label>What is it<select name="kind">${KINDS.map(k=>opt(k.kind,k.kind,f.kind)).join('')}</select></label>
+  ${inp('name','Name','required placeholder="Strell Dart 4 TB"')}
+  ${inp('spec','Main spec','required placeholder="4 TB NVMe"')}
+  ${inp('where','Where it is','placeholder="Parts drawer 1"')}
+  <label>How you use it<select name="use">${USES.slice(1).map(u=>opt(u[0],u[1],f.use)).join('')}</select></label>
+  <details${f.price||f.store||f.serial||f.months?' open':''}><summary>More details</summary>
+  ${inp('bought','Bought on','type="date"')}${inp('price','Price in ₹','type="number" min="0" inputmode="numeric"')}${inp('store','Store')}${inp('serial','Serial')}${inp('months','Warranty in months','type="number" min="0" inputmode="numeric"')}</details>
+  <button class="go">Hang it on the board</button></form>
+  <div class="peg holes b-${made().group}" id="peg">${preview()}</div></div>`},
+item(i){
+  const facts=[['Specs',i.spec],['Where',i.kept],['Status',USES.find(u=>u[0]===i.use)[1]],['Bought',date(i.bought)],['Price',rs(i.price)],['Store',i.store],['Warranty',i.st==='none'?'None':(i.days<0?'Ended ':'Until ')+date(i.end)],['Model',i.model],['Serial',i.serial]];
+  return `<a class="back" href="#home">&larr; Back to the board</a>
+  <div class="item b-${i.group}"><div class="hero holes" style="--w:${ART[i.art][0]}">${hung(i)}</div>
+  <div><p>${i.kind}</p><h1 tabindex="-1">${i.name}</h1>${i.id===fresh?'<p class="lead">Hung on the board. This mockup forgets it when the page reloads.</p>':''}
+  <dl>${facts.map(f=>`<div><dt>${f[0]}</dt><dd class="num">${f[1]}</dd></div>`).join('')}</dl>
+  <div class="note"><h2>Notes</h2><p>${i.notes}</p></div>
+  <div class="inv"><svg viewBox="0 0 44 54" fill="${W}" stroke="${K}" stroke-width="2.500" stroke-linejoin="round" aria-hidden="true"><path d="M4 3h36v47l-6-5-6 5-6-5-6 5-6-5-6 5z"/><path d="M12 15h20M12 24h20M12 33h11"/></svg><p><b>No invoice yet</b><br>The bill for this ${i.kind==='UPS'||i.kind==='SSD'||i.kind==='USB-C cable'?i.kind:i.kind.toLowerCase()} will show here.</p></div></div></div>
+  <section class="sec"><h2>Goes with</h2><p>Related things you own</p>${rows(i.rel.map(get))}</section>`}
+};
+
+/* ---------- search that answers ---------- */
+const FILL=new Set('a an the is are was am my mine our i me do does did have has had having own of on in at to for with and or it its this that these those what whats which who how any still under about tell show find please can could you there now get got be been from by many much where when wheres not no without will thing things item items all everything'.split(' '));
+const ASK={
+  warranty:/^(warrant(y|ies)|guarantee|cover(ed|age)?|valid|expir(e|es|ed|ing|y)|end(s|ing|ed)?|soon|left|days?|run(s|ning)?|out|claim)$/,
+  where:/^(kept|keep|stored?|location|located)$/,
+  price:/^(price|cost|costs|paid|pay|spent|spend|rupees)$/,
+  bought:/^(bought|buy|purchased?|purchases|recent(ly)?|latest|newest|new|date|store|shop)$/,
+  serial:/^(serial|model|number|sn)$/};
+function parse(q){
+  const w=q.toLowerCase().replace(/['’]s\b/g,'').split(/[^a-z0-9]+/).filter(x=>x.length>1);
+  const has=k=>w.some(x=>ASK[k].test(x));
+  const intent=has('serial')?'serial':has('where')||/\bwhere/i.test(q)?'where':has('price')||/how much/i.test(q)?'price':has('bought')||/\bwhen\b/i.test(q)&&!has('warranty')?'bought':has('warranty')?'warranty':'about';
+  return{w,intent,keys:w.filter(x=>!FILL.has(x)&&!Object.values(ASK).some(e=>e.test(x)))};
+}
+const stem=x=>x.length>3?x.replace(/s$/,''):x;
+function match(keys){
+  const seen=new Set(),out=[];
+  for(const i of ITEMS){
+    const f=[[i.kind,10],[i.words,8],[i.name,7],[i.spec,6],[i.model+' '+i.serial,5],[i.group+' '+GROUPS.find(g=>g[0]===i.group)[1],3],[i.store+' '+i.kept,2]].map(([t,s])=>[t.toLowerCase().split(/[^a-z0-9]+/).map(stem),s]);
+    let hit=0,score=0;
+    for(const k of keys.map(stem)){let b=0;for(const [t,s] of f)for(const x of t)b=Math.max(b,x===k?s:k.length>1&&x.startsWith(k)?s*.6:0);if(b){hit++;score+=b;seen.add(k)}}
+    if(hit)out.push({i,hit,score});
+  }
+  const best=Math.max(0,...out.map(o=>o.hit));
+  return{list:out.filter(o=>o.hit===best).sort((a,b)=>b.score-a.score),miss:keys.filter(k=>!seen.has(stem(k)))};
+}
+const listed=(t,l,f)=>`<section class="sec"><h2>${t}</h2>${rows(l,f)}</section>`;
+const covers=(t,l)=>listed(t,l,coverRow);
+function answer(q){
+  if(!q.trim())return `<div class="eg">${['Where is the charger?','What is for the new build?','What did I buy recently?'].map(x=>`<button type="button" data-q="${x}">${x}</button>`).join('')}</div>${listed('Bought recently',newest.slice(0,4))}`;
+  const {w,intent,keys}=parse(q),any=e=>w.some(x=>e.test(x));
+  if(/\b(new|for the|pc) build\b/i.test(q)){const l=ITEMS.filter(i=>i.use==='build');return listed(`${l.length} parts are waiting for the new build`,l)}
+  if(!keys.length){
+    if(intent==='bought')return listed('Your five latest purchases',newest.slice(0,5));
+    if(/out of (warranty|cover)/i.test(q))return covers(`${dead.length+bare.length} things are out of warranty`,[...dead,...bare]);
+    if(any(/^expired$/))return covers(`${dead.length} things have expired`,dead);
+    if(any(/^(expir|end|soon|run)/))return covers(`${soon.length} warranties end within 30 days`,soon);
+    if(/\b(no|without) warrant/i.test(q))return covers(`${bare.length} things have no warranty`,bare);
+    if(any(/^(cover|warrant|valid|claim)/))return covers(`${live.length} things are covered`,live);
+    return '<p class="lead">Name a thing too, like monitor, lens or charger.</p>';
+  }
+  if(any(/^parts?$/))return listed('Your PC parts',ITEMS.filter(i=>i.group==='parts'));
+  const {list,miss}=match(keys);
+  if(!list.length)return `<section class="sec"><h2>Nothing called “${esc(keys.join(' '))}” on the board</h2><p style="margin-top:6px">Try the plain word for it, like phone, lens or cable.</p></section>`;
+  const top=list.filter(o=>o.score===list[0].score);
+  if(top.length>1)return listed(`${list.filter(o=>o.score>=5||o===list[0]).length} things match “${esc(keys.join(' '))}”`,list.filter(o=>o.score>=5||o===list[0]).map(o=>o.i));
+  const i=list[0].i,asksDead=any(/^expired$/);
+  const say={
+    about:()=>[i.spec+'.',`${i.name}. ${i.kept}. Bought ${date(i.bought)} for ${rs(i.price)}.`],
+    where:()=>[i.kept+'.',`That is where the ${i.name} is kept.`],
+    price:()=>[rs(i.price)+'.',`Paid at ${i.store} on ${date(i.bought)}.`],
+    bought:()=>[`Bought ${date(i.bought)}.`,`From ${i.store}, for ${rs(i.price)}.`],
+    serial:()=>[i.serial+'.',`Model ${i.model}.`],
+    warranty:()=>[i.st==='none'?'No, it has no warranty.':i.st==='expired'?`${asksDead?'Yes':'No'}, it expired on ${date(i.end)}, ${dd(-i.days)} ago.`:`${asksDead?'No':'Yes'}, covered until ${date(i.end)}, ${dd(i.days)} left.`,`${i.kind}: ${i.name}`]
+  }[intent]();
+  const more=list.slice(1,5).filter(o=>o.score>=5).map(o=>o.i);
+  return `<div class="answer b-${i.group}"><div class="say"><div><p class="num">${say[0]}</p><p>${say[1]}</p>${miss.length?`<p>Nothing matched “${esc(miss.join(' '))}”, so this is the closest thing.</p>`:''}</div></div><a class="holes" href="#item-${i.id}" aria-label="Open ${i.kind}, ${i.name}">${hung(i)}${tag(i)}</a></div>${more.length?listed('Also matches',more):''}`;
+}
+
+/* ---------- filter, routing, events ---------- */
+const $=id=>document.getElementById(id),view=$('view'),still=matchMedia('(prefers-reduced-motion:reduce)');
+function applyFilter(){
+  view.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===filter));
+  let n=0;view.querySelectorAll('.thing').forEach(a=>{const off=filter!=='all'&&a.dataset.use!==filter;a.classList.toggle('off',off);a.inert=off;n+=!off});
+  view.querySelector('.said').textContent=filter==='all'?'Pick one to take everything else off the board.':`${n} on the board. The outlines show where the rest hang.`;
+}
+if('scrollRestoration' in history)history.scrollRestoration='manual';
+const spots={};let here=null,behind=true;
+const key=()=>{const h=location.hash.slice(1);return h==='ask'||V[h]&&h!=='item'?h:/^item-\d+$/.test(h)&&get(h.slice(5))?h:'home'};
+function draw(k,first){
+  const it=k.startsWith('item-')&&get(k.slice(5));
+  view.innerHTML=it?V.item(it):V[k]();
+  if(k==='home')applyFilter();
+  document.title=(it?it.name:{home:'The board',recent:'Recent purchases',add:'Add an item'}[k])+' · Benchlog';
+  document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+k?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  if(!first)view.querySelector('h1').focus({preventScroll:true});
+  scrollTo(0,spots[k]&&!it?spots[k]:0);
+}
+const box=$('askbox'),q=$('q'),res=$('res');
+function setQ(t){query=t;res.innerHTML=answer(t);res.scrollTop=0}
+function openAsk(){
+  if(box.open)return;setQ(query);q.value=query;box.showModal();
+  if(matchMedia('(min-width:760px)').matches){q.focus();q.select()}
+}
+const shutAsk=()=>{if(box.open)box.close()};
+function go(){
+  const k=key(),from=here;
+  if(k==='ask'){
+    if(from)return openAsk();
+    here='home';draw('home',true);
+    /* opened straight on the sheet: put the board behind it, so back closes it */
+    try{history.replaceState(null,'','#home');location.hash='#ask'}catch(e){behind=false;openAsk()}
+    return;
+  }
+  behind=true;
+  if(k===from)return shutAsk();
+  here=k;
+  const id=(k.match(/^item-(\d+)/)||(from||'').match(/^item-(\d+)/)||[])[1];
+  if(!from||!document.startViewTransition||still.matches){shutAsk();return draw(k,!from)}
+  const hold=()=>{const e=id&&(box.open?box:view).querySelector(`[data-art="${id}"]`);if(e)e.style.viewTransitionName='held';return e};
+  let e=hold();
+  const t=document.startViewTransition(()=>{if(e)e.style.viewTransitionName='';shutAsk();draw(k);e=hold()});
+  t.ready.catch(()=>{});t.finished.catch(()=>{}).then(()=>{if(e)e.style.viewTransitionName=''});
+}
+/* closed by the cross, Esc, the backdrop or the Android back gesture */
+box.addEventListener('close',()=>{if(location.hash==='#ask'){if(behind)history.back();else location.hash='#'+here}});
+box.addEventListener('click',e=>{if(e.target===box)shutAsk()});
+addEventListener('keydown',e=>{
+  const typing=/^(INPUT|TEXTAREA)$/.test(e.target.tagName);
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'||e.key==='/'&&!typing){e.preventDefault();if(box.open)q.focus();else location.hash='#ask'}
+});
+const root=document.documentElement,lamp=$('lamp'),dark=()=>root.dataset.theme==='dark';
+lamp.setAttribute('aria-pressed',dark());
+lamp.addEventListener('click',()=>{root.dataset.theme=dark()?'light':'dark';lamp.setAttribute('aria-pressed',dark());try{localStorage.setItem('benchlog-theme',root.dataset.theme)}catch(e){}});
+addEventListener('scroll',()=>{if(here)spots[here]=scrollY},{passive:true});
+addEventListener('hashchange',go);
+view.addEventListener('input',e=>{
+  if(!e.target.closest('#addf'))return;
+  draft[e.target.name]=e.target.value;
+  const peg=$('peg');peg.className='peg holes b-'+made().group;peg.innerHTML=preview();
+});
+view.addEventListener('submit',e=>{if(e.target.id!=='addf')return;e.preventDefault();if(draft.name?.trim()&&draft.spec?.trim())addItem()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button,nav a,.logo');if(!b)return;
+  if(b.matches('a')){const k=b.hash.slice(1);spots[k]=0;if(k===here)scrollTo({top:0,behavior:still.matches?'auto':'smooth'});return}
+  if(b.dataset.f){filter=b.dataset.f;applyFilter()}
+  if(b.dataset.to)document.getElementById(b.dataset.to).scrollIntoView({behavior:still.matches?'auto':'smooth'});
+  if(b.id==='shut')shutAsk();
+  if(b.dataset.q){q.value=b.dataset.q;setQ(q.value);$('askh').focus()}
+});
+q.addEventListener('input',()=>setQ(q.value));
+box.addEventListener('submit',e=>{e.preventDefault();q.blur()});
+go();
+</script>
+</body>
+</html>
