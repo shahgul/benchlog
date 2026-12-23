@@ -22,3 +22,8 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# server secrets and local data
+.env
+server/data/
+server/backups/

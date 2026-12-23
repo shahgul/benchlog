@@ -58,6 +58,10 @@ main:focus { outline: none }
 .panel h2 { padding: 12px 14px 11px; border-bottom: 2.5px solid var(--ink); background: var(--b) }
 .panel > div { padding: 14px }
 .panel .actions { margin-top: 14px }
+.panel.sync { grid-column: 1 / -1 }
+.panel .field { display: grid; gap: 5px; max-width: 360px; font-weight: 700 }
+.panel .field input { width: 100%; min-height: 52px; border: 2.5px solid var(--ink); border-radius: 10px; background: var(--paper); padding: 0 12px }
+.foot span { display: block; font-weight: 700 }
 
 @media (min-width: 760px) {
   body { padding-bottom: 24px }

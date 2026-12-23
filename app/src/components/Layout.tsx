@@ -7,7 +7,7 @@ const icon = { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strok
 export function Layout() {
   const { pathname } = useLocation()
   const navigate = useNavigate()
-  const { error } = useStore()
+  const { error, sync } = useStore()
   const [dark, setDark] = useState(() => document.documentElement.dataset.scheme === 'dark')
   const main = useRef<HTMLElement>(null)
   const shown = useRef(pathname)
@@ -119,7 +119,8 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="wrap foot">
-        <Link to="/backup">Backup</Link>
+        <Link to="/backup">Sync and backup</Link>
+        <span role="status">{sync.error && pathname !== '/backup' && 'Sync has a problem. Open Sync and backup to see it.'}</span>
       </footer>
     </>
   )

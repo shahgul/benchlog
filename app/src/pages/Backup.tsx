@@ -4,10 +4,12 @@ import { normalizeData } from '../item'
 import { download, toCsv } from '../format'
 import { sampleItems } from '../sample'
 import { usePageTitle } from '../hooks'
+import SyncPanel from '../sync/SyncPanel'
+import { isOn } from '../sync/merge'
 
 export default function Backup() {
-  usePageTitle('Backup')
-  const { data, ready, replaceAll, addMany, clear } = useStore()
+  usePageTitle('Sync and backup')
+  const { data, ready, replaceAll, addMany, clear, sync } = useStore()
   const fileRef = useRef<HTMLInputElement>(null)
   const [msg, setMsg] = useState('')
   const [bad, setBad] = useState(false)
@@ -28,8 +30,9 @@ export default function Backup() {
     file.text().then((t) => {
       try {
         const parsed = normalizeData(JSON.parse(t))
+        const wasSynced = isOn(sync.state)
         replaceAll(parsed)
-        say(`Imported ${parsed.items.length} items. Your previous list was replaced.`)
+        say(`Imported ${parsed.items.length} items. Your previous list was replaced.${wasSynced ? ' Sync is now off here; sign in again to turn it on.' : ''}`)
       } catch {
         say('That file isn’t a Benchlog backup. Choose a .json file you exported from this page.', true)
       }
@@ -38,9 +41,12 @@ export default function Backup() {
 
   return (
     <>
-      <h1>Backup</h1>
+      <h1>Sync and backup</h1>
       <p className="lead">
-        Your board lives in this browser: {count}, {files} {files === 1 ? 'file' : 'files'} attached, about {(bytes / 1_048_576).toFixed(1)} MB. Clearing site data or switching browsers loses it, so export a copy now and then.
+        This browser holds {count}, {files} {files === 1 ? 'file' : 'files'} attached, about {(bytes / 1_048_576).toFixed(1)} MB.{' '}
+        {isOn(sync.state)
+          ? 'Sync also copies it to your server. An exported backup is still worth keeping.'
+          : 'Without sync this is the only copy: clearing site data loses it, so export a backup now and then.'}
       </p>
 
       <div aria-live="polite">{msg && !bad && <p className="said-box">{msg}</p>}</div>
@@ -51,6 +57,8 @@ export default function Backup() {
       )}
 
       <div className="panels">
+        <SyncPanel />
+
         <section className="panel b-screens">
           <h2>Export</h2>
           <div>
@@ -69,7 +77,7 @@ export default function Backup() {
         <section className="panel b-parts">
           <h2>Import</h2>
           <div>
-            <p>Restore a JSON backup. This replaces everything currently in Benchlog.</p>
+            <p>Restore a JSON backup. This replaces the list in this browser and turns sync off here. Nothing is deleted from a server. If you sign in again, the imported items are uploaded and can overwrite newer copies there.</p>
             <div className="actions">
               <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
                 Choose backup file
@@ -92,7 +100,7 @@ export default function Backup() {
         <section className="panel b-computers">
           <h2>Examples</h2>
           <div>
-            <p>Hang seven sample items to see how the board looks. Delete them one by one afterwards, or erase everything.</p>
+            <p>Hang seven sample items to see how the board looks. Delete them one by one afterwards. With sync on, that also removes them from the server; erasing everything does not.</p>
             <div className="actions">
               <button
                 type="button"
@@ -111,7 +119,7 @@ export default function Backup() {
         <section className="panel b-cameras">
           <h2>Erase everything</h2>
           <div>
-            <p>Deletes every item and attachment from this browser. Export a backup first if you might want them back.</p>
+            <p>Deletes every item and attachment from this browser and turns sync off here. Nothing is deleted from a server: signing in again brings synced items back. Export a backup first if you might want the rest.</p>
             <div className="actions">
               {erasing ? (
                 <>
@@ -122,9 +130,10 @@ export default function Backup() {
                     type="button"
                     className="btn danger"
                     onClick={() => {
+                      const wasSynced = isOn(sync.state)
                       clear()
                       setErasing(false)
-                      say('Everything was erased.')
+                      say(wasSynced ? 'Everything was erased from this browser. Sync is now off here.' : 'Everything was erased.')
                     }}
                   >
                     Erase {count}

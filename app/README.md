@@ -14,7 +14,7 @@ A catalogue of everything you own that plugs in: laptops, PC parts, cameras, cha
 | `/items/:id/edit` | Edit an item |
 | `/places` | What is kept where |
 | `/timeline` | Every warranty on one line |
-| `/backup` | Export JSON or CSV, import a backup, load examples, erase everything |
+| `/backup` | Sync, export JSON or CSV, import a backup, load examples, erase everything |
 
 ## Run it
 
@@ -27,25 +27,17 @@ npm run build    # production build in dist/
 
 ## Deploy
 
-It's a static single-page app that uses real URLs, so the host must serve `index.html` for unknown paths.
+For sync and agent access, run the server in [`../server`](../server/README.md), which also serves the built app. It is not deployed yet.
 
-**nginx (OCI VM)**
-
-```nginx
-location / {
-  try_files $uri /index.html;
-}
-```
-
-**Cloudflare Pages:** add a `public/_redirects` file containing `/* /index.html 200`. Build command `npm run build`, output directory `dist`.
+Without it the app is a static single-page app with real URLs, so the host must serve `index.html` for unknown paths.
 
 ## Data
 
-Everything is stored in your browser (IndexedDB), so it works offline and nothing leaves your device. It also means the data is per browser. Use **Backup** to export a copy. Backups include serial numbers and invoices, so keep them out of public repos.
+The working copy lives in your browser (IndexedDB), so it works offline. Without signing in to sync, nothing leaves your device. Signed in, items and attachments are also stored on your server. Backups include serial numbers and invoices, so keep them out of public repos.
 
 ## Roadmap
 
-- Server and sync, so the list follows you between devices and agents can add items (draft plan in `CLAUDE.md`)
+- Deploy the sync server
 - Installable PWA with warranty expiry notifications
 - QR labels that open an item's page when scanned
 - Service and repair history per item
