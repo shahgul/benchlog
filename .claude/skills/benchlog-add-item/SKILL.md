@@ -5,7 +5,7 @@ description: Use when the owner says they bought or own something and wants it i
 
 # Add an item to Benchlog
 
-Approved by the owner, 23 Dec 2026. Updated the same day, when the tool-board design was applied to the app.
+Approved by the owner, 23 Dec 2026. Updated the same day, when the tool-board design ([`app/mockups/toolboard.html`](../../../app/mockups/toolboard.html)) was applied to the app.
 
 ## What works today, and what does not
 

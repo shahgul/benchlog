@@ -28,13 +28,15 @@ Vite, React 19, TypeScript, react-router-dom (BrowserRouter), idb-keyval for sto
 
 ## Owner decision, 2026-12-23: the tool board (replaces Signal)
 
-- Every item hangs as a drawing on a painted board, grouped by kind. The approved mockup is `mockups/toolboard.html`.
-- Tags show only name and spec.
-- There is an add-item option.
-- Warranty is a minor detail: never on the board or a tag. It appears on the item page and when asked about.
-- Dark mode via `html[data-scheme]`. Colour is never the only signal.
-- Type: Dela Gothic One for headings, Atkinson Hyperlegible for text.
-- Motion responds to a user action. Respect `prefers-reduced-motion`.
+The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a standalone file with fictional sample data. `mockups/signal.html` is history only. Binding points:
+
+- Benchlog is about what you own. Every item hangs as a drawing on a painted tool board, grouped by kind.
+- Tags show the name and the main spec only. No price on tags.
+- Warranty is a minor detail: nothing about it on the main screen. It stays on the item page and in ask answers.
+- Keep the plug-and-socket logo, the drawings, the on-screen Add flow and ask search. Dark mode is off by default, via `html[data-scheme]`.
+- The mockup has no Places, Timeline or Backup screens. Keep Backup, because the data lives only in the browser. Ask the owner before removing the other two.
+- Plain CSS and inline SVG. Dela Gothic One for headings, Atkinson Hyperlegible for text, loaded through `@fontsource`.
+- Colour is never the only signal. Motion responds to a user action. Respect `prefers-reduced-motion`.
 - Copy: plain verbs, active voice, specific errors that say how to fix the problem.
 - Responsive down to 390 px wide, with visible keyboard focus.
 
