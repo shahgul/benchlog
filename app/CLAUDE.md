@@ -52,7 +52,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Use React Bits and 21st.dev components, restyled to the tool board, and Tailwind v4 where it helps. No plain browser dropdowns or date pickers.
 - Page changes, opening and pressing are animated, and drawings travel between pages.
 - The matching sign-in page is the `bencho` theme in `shahgul-infrastructure` `compose/tinyauth/ui/`.
-- Merged to `main` on 2026-12-24; the owner deploys it later.
+- Merged to `main` on 2026-12-24.
 
 ## Gotchas already hit
 

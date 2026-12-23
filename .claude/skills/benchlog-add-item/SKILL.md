@@ -55,6 +55,18 @@ Check which variables are set, without printing either value.
 5. Show the record and the drawing to the owner. Add, write or hand over only after they agree.
 6. Read it back and report what was added, and which fields are blank.
 
+## From a shop's order history
+
+When the owner asks for items from a shop (DailyObjects, Flipkart, Amazon), use the browser they name, where they are already signed in. Only read.
+
+1. Read every order, and any in-store tab. Open each item for its full name, price and order date.
+2. Propose only what is worth tracking, show one table, and list what you skipped. Add what they agree to.
+3. Keep addresses, phone numbers and payment details out of records, files and replies. An order number in `notes` is fine.
+
+The owner skipped coasters, bags and the like from DailyObjects (24 Dec 2026).
+
+On the owner's PC `BENCHLOG_AGENT_TOKEN` is a user environment variable and `BENCHLOG_URL` may be unset. In PowerShell, set both for the command, reading the token with `[Environment]::GetEnvironmentVariable('BENCHLOG_AGENT_TOKEN','User')`.
+
 ## The drawing ("sticker")
 
 Drawings and the kit that draws them are in [`app/src/art/stickers.ts`](../../../app/src/art/stickers.ts). Reuse a drawing for the same kind of thing. Draw a new one only for a new kind: add it to `ART` there and give it a kind in `app/src/kinds.ts`.
