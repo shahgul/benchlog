@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { get, set } from 'idb-keyval'
+import { normalizeData } from './item'
 import type { Data, Draft, Item } from './types'
 
 const KEY = 'benchlog-v1'
@@ -8,6 +9,8 @@ const empty: Data = { items: [], nextTag: 1 }
 interface Store {
   data: Data
   ready: boolean
+  /** Set when the saved list could not be read. Nothing is written while it is. */
+  error: string
   /** Creates or updates an item and returns its id. */
   save: (draft: Draft) => string
   remove: (id: string) => void
@@ -21,16 +24,17 @@ const Ctx = createContext<Store | null>(null)
 export function StoreProvider({ children }: { children: ReactNode }) {
   const [data, setData] = useState<Data>(empty)
   const [ready, setReady] = useState(false)
+  const [error, setError] = useState('')
   const loaded = useRef(false)
 
   useEffect(() => {
-    get<Data>(KEY)
-      .then((d) => d && setData(d))
-      .catch(() => {})
-      .finally(() => {
+    get<unknown>(KEY)
+      .then((d) => {
+        if (d) setData(normalizeData(d))
         loaded.current = true
-        setReady(true)
       })
+      .catch(() => setError('Your saved list could not be read, so changes are not being saved. Reload the page to try again.'))
+      .finally(() => setReady(true))
   }, [])
 
   useEffect(() => {
@@ -62,7 +66,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const replaceAll = useCallback((next: Data) => setData(next), [])
   const clear = useCallback(() => setData(empty), [])
 
-  const value = useMemo(() => ({ data, ready, save, remove, addMany, replaceAll, clear }), [data, ready, save, remove, addMany, replaceAll, clear])
+  const value = useMemo(() => ({ data, ready, error, save, remove, addMany, replaceAll, clear }), [data, ready, error, save, remove, addMany, replaceAll, clear])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

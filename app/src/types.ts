@@ -1,3 +1,5 @@
+import type { ArtKey } from './art/stickers'
+
 export const CATEGORIES = [
   'Laptop',
   'Tablet',
@@ -8,6 +10,7 @@ export const CATEGORIES = [
   'Storage',
   'Charger',
   'Cable',
+  'PC part',
   'Other',
 ] as const
 
@@ -24,8 +27,18 @@ export const CATEGORY_COLOR: Record<Category, string> = {
   Storage: '#7fd7ff',
   Charger: '#e9f0ea',
   Cable: '#c8e65a',
+  'PC part': '#3b8a68',
   Other: '#9bb0a6',
 }
+
+export const USES = [
+  ['use', 'In use'],
+  ['carry', 'Carried'],
+  ['store', 'Stored'],
+  ['build', 'For the new build'],
+] as const
+
+export type Use = (typeof USES)[number][0]
 
 export interface Attachment {
   id: string
@@ -38,6 +51,11 @@ export interface Item {
   id: string
   tag: number
   name: string
+  /** The one thing that tells it apart, shown on its tag. */
+  spec: string
+  /** Which drawing hangs on the board. */
+  art: ArtKey
+  use: Use
   category: Category
   brand: string
   model: string

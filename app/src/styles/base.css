@@ -1,0 +1,96 @@
+/* Tool board: tokens and the pieces every page shares. Page styles live in their own files. */
+:root {
+  color-scheme: light;
+  --ink: #29233a; --soft: #5a5268; --wall: #f3f0ec; --paper: #fffdf8; --line: #d8d1c8;
+  --ok: #1b7350; --soon: #ffb224; --out: #ad2a20;
+  --ring: #29233a; --bar: #29233a; --btn: #29233a; --btnt: #fff; --hover: #e3dcd4;
+  --head: 'Dela Gothic One', 'Arial Black', sans-serif;
+  --body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+}
+/* one enamel colour per board: --b paint, --s painted outline and peg holes */
+.b-computers { --b: #efc863; --s: #cd9f31 }
+.b-screens { --b: #a5c9d8; --s: #74a2b5 }
+.b-parts { --b: #9cc2a4; --s: #6c9b77 }
+.b-cameras { --b: #efb09c; --s: #cf8269 }
+.b-power { --b: #cfc0dc; --s: #a18cb5 }
+/* workshop lights off: the wall goes dark, boards dim, paper tags stay paper */
+:root[data-scheme='dark'] {
+  color-scheme: dark;
+  --ink: #f3eee6; --soft: #bdb4cc; --wall: #1c1828; --paper: #ece5d8; --line: #443d59;
+  --ring: #ffd978; --bar: #0f0c18; --btn: #efc863; --btnt: #29233a; --hover: #39324d;
+}
+[data-scheme='dark'] .b-computers { --b: #cfa544; --s: #a67d24 }
+[data-scheme='dark'] .b-screens { --b: #7fa6b7; --s: #557f92 }
+[data-scheme='dark'] .b-parts { --b: #7ba585; --s: #4e7a59 }
+[data-scheme='dark'] .b-cameras { --b: #cf917d; --s: #a3604a }
+[data-scheme='dark'] .b-power { --b: #ac9ebe; --s: #7d6a92 }
+/* painted and paper surfaces keep dark ink in both schemes */
+.board, .row, .hero, .answer, .tag, .field input, .field select, .field textarea, .pick button, .eg button, .ask input {
+  --ink: #29233a; --soft: #5a5268; color: var(--ink);
+}
+.board, .answer { --ring: #29233a }
+
+* { box-sizing: border-box; margin: 0 }
+html { -webkit-text-size-adjust: 100% }
+body { background: var(--wall); color: var(--ink); font: 17px/1.5 var(--body) }
+a { color: inherit }
+button, input, select, textarea { font: inherit; color: inherit }
+button { cursor: pointer }
+ul { list-style: none; padding: 0 }
+svg { display: block }
+h1, h2 { font-family: var(--head); font-weight: 400; line-height: 1.15; text-wrap: balance; overflow-wrap: break-word }
+h1 { font-size: clamp(28px, 7.6vw, 46px); letter-spacing: -0.01em }
+h2 { font-size: 20px }
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 6px }
+h1:focus { outline: none }
+.num { font-variant-numeric: tabular-nums }
+.lead { max-width: 56ch; margin-top: 8px }
+.lead a { padding: 12px 0; font-weight: 700 }
+.muted { color: var(--soft) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.back { display: inline-flex; align-items: center; min-height: 44px; gap: 8px; font-weight: 700 }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 18px; border: 2px solid var(--ink); border-radius: 12px; background: transparent; font-weight: 700; text-decoration: none }
+.btn.primary { border-color: var(--btn); background: var(--btn); color: var(--btnt) }
+.btn.danger { border-color: var(--out); background: var(--out); color: #fff }
+.btn:disabled { opacity: 0.5; cursor: default }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 20px }
+.error { margin-top: 14px; padding: 12px 14px; border: 2px solid var(--out); border-radius: 10px; font-weight: 700 }
+.note { margin-top: 14px }
+
+/* the drawing and its painted outline */
+.art { position: relative; align-self: end; display: block }
+.art svg { width: 100%; height: auto; overflow: visible }
+.art .live { position: relative; transition: transform 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2), opacity 0.2s }
+.art .sil { position: absolute; inset: 0 }
+.sil * { fill: var(--s) !important; stroke: var(--s) !important; stroke-width: 9px }
+.sil .cable { stroke-width: 18px; fill: none !important }
+.holes { background-image: radial-gradient(circle, var(--s) 2.3px, transparent 2.9px); background-size: 18px 18px }
+
+/* the swing tag */
+.tag { position: relative; z-index: 1; display: flex; flex-direction: column; justify-self: center; width: 100%; max-width: 170px; margin-top: 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 9px 9px 4px 4px; font-size: 14px; line-height: 1.25 }
+.tag::before { content: ''; position: absolute; left: 12px; bottom: calc(100% - 9px); width: 2px; height: 24px; background: var(--ink); transform: rotate(9deg); transform-origin: bottom }
+.spec { padding: 4px 7px; border-radius: 6px 6px 0 0; border-bottom: 2px solid var(--ink); background: var(--b); font-weight: 700; font-size: 13px; line-height: 1.25 }
+.tag b, .spec { overflow-wrap: anywhere }
+.tag b { display: block }
+.tag .txt { display: block; padding: 5px 7px 7px }
+
+/* long tags: lists of items */
+.sec { margin-top: 30px }
+.sec > h2 { margin-bottom: 4px }
+.sec > p { color: var(--soft); margin-bottom: 12px }
+.sec > h2 + .rows { margin-top: 12px }
+.rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px }
+.row { display: grid; grid-template-columns: 78px minmax(0, 1fr) auto; align-items: center; gap: 12px; min-height: 84px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; overflow: hidden; text-decoration: none; padding-right: 12px }
+.row .pic { align-self: stretch; display: grid; place-items: center; background: var(--b); border-right: 2px solid var(--ink); padding: 8px }
+.row .pic svg { width: 100%; height: 62px }
+.row b { display: block; line-height: 1.25 }
+.row small { display: block; font-size: 15px; color: var(--soft); line-height: 1.35 }
+.paid { text-align: right; font-size: 14px; color: var(--soft); line-height: 1.35 }
+.paid strong { display: block; font-size: 16px; color: var(--ink) }
+@media (hover: hover) { .row:hover { background: #fff3cf } }
+@media (min-width: 760px) { .rows { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important }
+}

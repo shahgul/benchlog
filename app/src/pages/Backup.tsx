@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { useStore } from '../store'
-import type { Data } from '../types'
+import { normalizeData } from '../item'
 import { download, toCsv } from '../format'
 import { sampleItems } from '../sample'
 import { usePageTitle } from '../hooks'
@@ -21,9 +21,8 @@ export default function Backup() {
   function importJson(file: File) {
     file.text().then((t) => {
       try {
-        const parsed = JSON.parse(t) as Data
-        if (!Array.isArray(parsed.items)) throw new Error()
-        replaceAll({ items: parsed.items, nextTag: parsed.nextTag ?? parsed.items.length + 1 })
+        const parsed = normalizeData(JSON.parse(t))
+        replaceAll(parsed)
         setBad(false)
         setMsg(`Imported ${parsed.items.length} items. Your previous list was replaced.`)
       } catch {

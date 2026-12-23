@@ -6,6 +6,9 @@ const TERMS = [0, 6, 12, 24, 36]
 
 export const blankDraft = (): Draft => ({
   name: '',
+  spec: '',
+  art: 'usbcable',
+  use: 'use',
   category: 'Cable',
   brand: '',
   model: '',
