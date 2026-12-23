@@ -1,8 +1,9 @@
 /* Places and Timeline. Boards, tags and long tags come from base.css and shell.css. */
 
 /* places: one painted board per location, things hung in a row */
-.shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 22px }
-.pegs { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); column-gap: 8px; padding: 22px 10px 4px }
+.shelves { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 22px }
+.shelves .board { flex-basis: calc(var(--n) * 150px); min-width: min(100%, 340px) }
+.pegs { flex: 1; align-content: start; display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); column-gap: 8px; padding: 22px 10px 4px }
 .pegs li { display: contents }
 /* drawings keep their relative sizes */
 .hold { align-self: end; justify-self: center; width: min(100%, calc(var(--w) * 0.8px)) }

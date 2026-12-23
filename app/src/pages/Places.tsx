@@ -67,7 +67,7 @@ export default function Places() {
       <p className="lead">Where everything is kept, one board for each place.</p>
       <div className="shelves">
         {places.map((place, n) => (
-          <section key={place.key} className={`board ${PAINT[n % PAINT.length]}`} aria-labelledby={`place-${n}`}>
+          <section key={place.key} className={`board ${PAINT[n % PAINT.length]}`} aria-labelledby={`place-${n}`} style={{ '--n': place.items.length } as CSSProperties}>
             <header>
               <h2 id={`place-${n}`}>{place.name}</h2>
               <span className="num">{things(place.items.length)}</span>
@@ -75,10 +75,10 @@ export default function Places() {
             <ul className="pegs holes">
               {place.items.map((item) => (
                 <li key={item.id}>
-                  <Link className="thing" to={`/items/${item.id}`}>
+                  <Link className="thing" to={`/items/${item.id}`} viewTransition>
                     <span className="sr">{KINDS[item.art].label}: </span>
                     <span className="hold" style={{ '--w': artSize(item.art)[0] } as CSSProperties}>
-                      <Hung art={item.art} />
+                      <Hung art={item.art} id={item.id} />
                     </span>
                     <Tag item={item} />
                   </Link>

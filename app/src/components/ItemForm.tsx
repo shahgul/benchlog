@@ -2,7 +2,10 @@ import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { isArtKey } from '../art/stickers'
 import { KINDS } from '../kinds'
 import { USES, type Attachment, type Draft, type Item, type Use } from '../types'
-import { Hung, Tag } from './Sticker'
+import { Hung, Sticker, Tag } from './Sticker'
+import { DateField } from './ui/DateField'
+import { Select } from './ui/Select'
+import { Stepper } from './ui/Stepper'
 
 const MAX_BYTES = 4 * 1024 * 1024
 
@@ -44,7 +47,6 @@ const PROBLEMS: Record<string, string> = {
   name: 'Give the item a name so you can find it later.',
   spec: 'Add the main spec, such as 4 TB NVMe. It goes on the tag.',
   quantity: 'Quantity must be a whole number, 1 or more.',
-  purchaseDate: 'Enter the full purchase date, or leave it empty.',
   price: 'Price must be a number, 0 or more.',
   warrantyMonths: 'Warranty must be a whole number of months, or 0 for none.',
 }
@@ -122,16 +124,15 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
       <h1 tabIndex={-1}>{title}</h1>
       <div className="adder">
         <form className="addf" onSubmit={submit} noValidate>
-          <label className="field">
-            What is it
-            <select value={d.art} onChange={(e) => pickKind(e.target.value)}>
-              {Object.entries(KINDS).map(([art, k]) => (
-                <option key={art} value={art}>
-                  {k.label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span id="f-kind">What is it</span>
+            <Select
+              labelledBy="f-kind"
+              value={d.art}
+              onChange={pickKind}
+              options={Object.entries(KINDS).map(([art, k]) => ({ value: art, label: k.label, art: <Sticker art={art as keyof typeof KINDS} /> }))}
+            />
+          </div>
           <label className="field">
             Name
             <input name="name" required autoFocus={Boolean(seed)} autoComplete="off" value={d.name} onChange={(e) => up('name', e.target.value)} placeholder="USB-C to HDMI cable" {...flag('name')} />
@@ -144,16 +145,10 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
             Where it is
             <input autoComplete="off" value={d.location} onChange={(e) => up('location', e.target.value)} placeholder="Parts drawer 1" />
           </label>
-          <label className="field">
-            How you use it
-            <select value={d.use} onChange={(e) => up('use', e.target.value as Use)}>
-              {USES.map(([u, label]) => (
-                <option key={u} value={u}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
+          <div className="field">
+            <span id="f-use">How you use it</span>
+            <Select labelledBy="f-use" value={d.use} onChange={(v) => up('use', v as Use)} options={USES.map(([value, label]) => ({ value, label }))} />
+          </div>
 
           <details ref={more} open={startOpen}>
             <summary>More details</summary>
@@ -172,12 +167,12 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
               </label>
               <label className="field">
                 Quantity
-                <input name="quantity" type="number" min={1} step={1} inputMode="numeric" value={d.quantity || ''} onChange={(e) => up('quantity', Number(e.target.value))} {...flag('quantity')} />
+                <Stepper name="quantity" what="quantity" min={1} value={d.quantity} onChange={(v) => up('quantity', v)} {...flag('quantity')} />
               </label>
-              <label className="field">
-                Bought on
-                <input name="purchaseDate" type="date" value={d.purchaseDate} onChange={(e) => up('purchaseDate', e.target.value)} {...flag('purchaseDate')} />
-              </label>
+              <div className="field">
+                <span id="f-date">Bought on</span>
+                <DateField labelledBy="f-date" value={d.purchaseDate} onChange={(v) => up('purchaseDate', v)} />
+              </div>
               <label className="field">
                 Price in ₹
                 <input name="price" type="number" min={0} step="any" inputMode="decimal" value={d.price ?? ''} onChange={(e) => up('price', e.target.value === '' ? null : Number(e.target.value))} {...flag('price')} />
@@ -188,15 +183,21 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
               </label>
               <label className="field">
                 Warranty in months
-                <input name="warrantyMonths" type="number" min={0} step={1} inputMode="numeric" placeholder="0" value={d.warrantyMonths || ''} onChange={(e) => up('warrantyMonths', Number(e.target.value))} {...flag('warrantyMonths')} />
+                <Stepper name="warrantyMonths" what="months of warranty" min={0} placeholder="0" value={d.warrantyMonths} onChange={(v) => up('warrantyMonths', v)} {...flag('warrantyMonths')} />
               </label>
-              <label className="field">
+              <label className="field wide">
                 Notes
                 <textarea rows={3} value={d.notes} onChange={(e) => up('notes', e.target.value)} />
               </label>
-              <label className="field">
+              <label className="field wide">
                 Photos and invoice
-                <input type="file" accept="image/*,application/pdf" multiple onChange={onFiles} {...flag('attachments')} />
+                <span className="drop">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                    <path d="M12 15V4M7 9l5-5 5 5M4 15v5h16v-5" />
+                  </svg>
+                  <span>{reading ? 'Reading the files' : 'Choose files, or drop them here'}</span>
+                  <input type="file" accept="image/*,application/pdf" multiple onChange={onFiles} {...flag('attachments')} />
+                </span>
               </label>
               {d.attachments.length > 0 && (
                 <ul className="attached">
@@ -219,18 +220,20 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
             </p>
           )}
 
-          {/* the first submit button is the one Enter presses */}
-          <button type="submit" value="save" className="btn primary go" disabled={reading}>
-            {initial ? 'Save item' : 'Hang it on the board'}
-          </button>
-          {allowAgain && (
-            <button type="submit" value="again" className="btn" disabled={reading}>
-              Save and add another
+          <div className="go-row">
+            {/* the first submit button is the one Enter presses */}
+            <button type="submit" value="save" className="btn primary go" disabled={reading}>
+              {initial ? 'Save item' : 'Hang it on the board'}
             </button>
-          )}
-          <button type="button" className="btn cancel" onClick={onCancel}>
-            Cancel
-          </button>
+            {allowAgain && (
+              <button type="submit" value="again" className="btn" disabled={reading}>
+                Save and add another
+              </button>
+            )}
+            <button type="button" className="btn cancel" onClick={onCancel}>
+              Cancel
+            </button>
+          </div>
         </form>
 
         <div className={`peg holes b-${KINDS[d.art].group}`} role="group" aria-label="Preview on the board">

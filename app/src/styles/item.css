@@ -3,7 +3,9 @@
 /* item page */
 .item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 4px }
 .hero { border: 2.5px solid var(--ink); border-radius: 14px; background-color: var(--b); padding: 34px 20px 26px; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: center; align-self: start }
-.hero .art { width: min(100%, calc(var(--w) * 1.55px)) }
+.hero { box-shadow: 0 5px 0 var(--ink) }
+.spark { display: grid; justify-items: center }
+.hero .art { width: min(100%, calc(var(--w) * 2.4px)) }
 .about { min-width: 0 }
 .facts { margin-top: 18px; border-top: 2px solid var(--ink) }
 .facts div { display: grid; grid-template-columns: 104px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line) }
@@ -26,12 +28,18 @@
 
 /* add and edit: the form beside the peg it will hang on */
 .saved:not(:empty) { margin-bottom: 14px; font-weight: 700 }
-.adder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px; max-width: 860px }
+.adder { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; margin-top: 18px }
 .addf, .addf .more { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; align-content: start }
 .addf .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; font-weight: 700 }
-.addf input, .addf select, .addf textarea { width: 100%; min-width: 0; min-height: 52px; border: 2.5px solid #29233a; border-radius: 10px; background: #fffdf8; padding: 0 12px; font: 17px var(--body) }
+.addf input, .addf textarea { width: 100%; min-width: 0; min-height: 52px; border: 2.5px solid #29233a; border-radius: 10px; background: #fffdf8; padding: 0 12px; font: 400 17px var(--body) }
 .addf textarea { padding: 10px 12px; resize: vertical }
-.addf input[type='file'] { padding: 10px }
+.addf .stepper { overflow: hidden }
+.addf .stepper input { flex: 1; min-height: 47px; border: 0; border-inline: 2.5px solid #29233a; border-radius: 0; text-align: center; appearance: textfield }
+.stepper input::-webkit-inner-spin-button { appearance: none }
+.drop { position: relative; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px; min-height: 96px; padding: 14px; border: 2.5px dashed var(--soft); border-radius: 12px; font-weight: 500; text-align: center; transition: background-color 0.2s, border-color 0.2s }
+.drop:hover, .drop:focus-within { border-color: #29233a; background: #efc86340 }
+.drop:focus-within { outline: 3px solid var(--ring); outline-offset: 3px }
+.addf .drop input { position: absolute; inset: 0; height: 100%; opacity: 0; cursor: pointer }
 .addf [aria-invalid='true'] { border-color: var(--out); box-shadow: 0 0 0 2px var(--out) }
 .addf summary { min-height: 44px; display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: 700; list-style: none }
 .addf summary::-webkit-details-marker { display: none }
@@ -40,6 +48,8 @@
 .addf .more { padding-top: 6px }
 .addf .error { margin-top: 0 }
 .addf .go { min-height: 56px }
+.go-row { display: flex; flex-wrap: wrap; gap: 10px }
+.go-row .go { flex: 1 1 240px }
 .addf .cancel { border-color: transparent }
 .attached { display: grid; gap: 8px }
 .attached li { display: flex; align-items: center; justify-content: space-between; gap: 10px }
@@ -48,8 +58,15 @@
 .peg .art { width: min(70%, 220px) }
 
 @media (min-width: 760px) {
-  .item { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 44px }
-  .hero { min-height: 420px; position: sticky; top: 24px }
+  .item { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 44px }
+  .hero { min-height: max(420px, min(720px, 100dvh - 200px)); position: sticky; top: 24px }
   .adder { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px }
   .peg { order: 0; position: sticky; top: 24px }
+}
+
+/* a wide window: the form takes two columns and the preview takes the rest */
+@media (min-width: 1100px) {
+  .adder { grid-template-columns: minmax(0, 720px) minmax(0, 1fr) }
+  .addf, .addf .more { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .addf > details, .addf > .error, .addf > .go-row, .addf .more > .wide, .addf .more > .attached { grid-column: 1 / -1 }
 }

@@ -7,6 +7,7 @@ import { usePageTitle } from '../hooks'
 import { KINDS } from '../kinds'
 import { boughtIn, boughtOn, spend } from '../search'
 import { useStore } from '../store'
+import { travels } from '../transition'
 import type { Item } from '../types'
 
 const things = (n: number) => `${n} thing${n === 1 ? '' : 's'}`
@@ -69,9 +70,9 @@ export default function Recent() {
               const k = KINDS[i.art]
               return (
                 <li key={i.id}>
-                  <Link to={`/items/${i.id}`}>
+                  <Link to={`/items/${i.id}`} viewTransition>
                     <span className={`stand b-${k.group}`}>
-                      <Sticker art={i.art} />
+                      <Sticker art={i.art} style={travels(i.id)} />
                     </span>
                     <span className="cap">
                       <b>{k.label}</b>

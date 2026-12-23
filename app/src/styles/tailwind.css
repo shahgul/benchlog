@@ -1,0 +1,25 @@
+/* Tailwind v4, added beside the plain CSS. No preflight: base.css stays the reset.
+   The theme only points at the tool-board variables, so both schemes follow them. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities);
+
+@custom-variant dark (&:where([data-scheme='dark'], [data-scheme='dark'] *));
+
+@theme inline {
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-paper: var(--paper);
+  --color-wall: var(--wall);
+  --color-board: var(--b);
+  --color-line: var(--line);
+  --color-btn: var(--btn);
+  --color-btnt: var(--btnt);
+  --font-head: var(--head);
+  --font-body: var(--body);
+  --animate-pop: pop 0.2s cubic-bezier(0.2, 0.9, 0.3, 1.25);
+
+  @keyframes pop {
+    from { opacity: 0; transform: translateY(-6px) scale(0.96) }
+  }
+}

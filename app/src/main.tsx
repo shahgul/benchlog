@@ -1,22 +1,25 @@
-import '@fontsource/atkinson-hyperlegible/400'
-import '@fontsource/atkinson-hyperlegible/700'
-import '@fontsource/dela-gothic-one/400'
+import '@fontsource-variable/onest'
+import '@fontsource-variable/bricolage-grotesque/opsz'
+import { MotionConfig } from 'motion/react'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter } from 'react-router-dom'
+import { RouterProvider } from 'react-router-dom'
+// first, so the cascade layers are declared in order
+import './styles/tailwind.css'
 import './styles/base.css'
 import './styles/shell.css'
 import './styles/item.css'
 import './styles/search.css'
-import App from './App'
+import './styles/motion.css'
+import { router } from './App'
 import { StoreProvider } from './store'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <BrowserRouter>
+    <MotionConfig reducedMotion="user">
       <StoreProvider>
-        <App />
+        <RouterProvider router={router} />
       </StoreProvider>
-    </BrowserRouter>
+    </MotionConfig>
   </StrictMode>,
 )

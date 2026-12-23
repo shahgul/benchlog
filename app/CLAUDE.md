@@ -13,7 +13,9 @@ When the owner says they bought or own something, follow [`.claude/skills/benchl
 
 ## Stack
 
-Vite, React 19, TypeScript, react-router-dom (BrowserRouter), idb-keyval for storage, vitest. No UI framework and no CSS framework: plain CSS with variables. Fonts come from `@fontsource` packages.
+The product is called Bencho; the repository keeps the name benchlog.
+
+Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run as a view transition), idb-keyval for storage, vitest. Plain CSS with variables, plus Tailwind v4 without preflight for newer components (`src/styles/tailwind.css`). `motion`, `radix-ui` and `react-day-picker` for motion, dropdowns and the calendar. Fonts come from `@fontsource-variable` packages.
 
 ## Where things are
 
@@ -25,6 +27,8 @@ Vite, React 19, TypeScript, react-router-dom (BrowserRouter), idb-keyval for sto
 - `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `SyncPanel.tsx`. Sync is opt-in; IndexedDB stays the working copy.
 - `src/search.ts`: the deterministic answers behind Ask
 - `src/styles/`: `base.css` (tokens, boards, tags, long tags), then one file per area
+- `src/components/ui/`: `Select`, `DateField`, `Stepper` (shadcn / 21st.dev patterns in the tool-board look). `src/components/bits/`: React Bits sources (`CountUp`, `ClickSpark`)
+- `src/transition.ts`: the shared name that lets a drawing travel between pages
 - `src/pages/`: Board `/`, Recent `/recent`, Ask `/ask`, ItemFormPages `/items/new` and `/items/:id/edit`, ItemPage `/items/:id`, Places `/places`, Timeline `/timeline`, Backup `/backup`, NotFound. `/items` redirects to `/`.
 
 ## Owner decision, 2026-12-23: the tool board (replaces Signal)
@@ -36,16 +40,27 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Warranty is a minor detail: nothing about it on the main screen. It stays on the item page and in ask answers.
 - Keep the plug-and-socket logo, the drawings, the on-screen Add flow and ask search. Dark mode is off by default, via `html[data-scheme]`.
 - The mockup has no Places, Timeline or Backup screens. Keep all three; the owner asked on 2026-12-23 for Places and Timeline to be built in the tool-board style.
-- Plain CSS and inline SVG. Dela Gothic One for headings, Atkinson Hyperlegible for text, loaded through `@fontsource`.
+- Plain CSS and inline SVG. (Fonts and libraries: see the 2026-12-24 decision below.)
 - Colour is never the only signal. Motion responds to a user action. Respect `prefers-reduced-motion`.
 - Copy: plain verbs, active voice, specific errors that say how to fix the problem.
 - Responsive down to 390 px wide, with visible keyboard focus.
+
+## Owner decision, 2026-12-24: type, motion and controls
+
+- Bricolage Grotesque for headings, Onest for text: the earlier pair looked jittery on Windows.
+- Use the full window width. Boards share each line by how much hangs on them.
+- Use React Bits and 21st.dev components, restyled to the tool board, and Tailwind v4 where it helps. No plain browser dropdowns or date pickers.
+- Page changes, opening and pressing are animated, and drawings travel between pages.
+- The matching sign-in page is the `bencho` theme in `shahgul-infrastructure` `compose/tinyauth/ui/`.
+- Merged to `main` on 2026-12-24; the owner deploys it later.
 
 ## Gotchas already hit
 
 - `useEffect` callbacks must not return a value: use a block body, not an arrow expression.
 - Import fontsource weights without the `.css` suffix (`@fontsource/big-shoulders-display/700`); `src/fonts.d.ts` declares the module.
 - Chrome blocks opening `data:` URLs in a new tab, so images open in the lightbox `<dialog>` and PDFs use a `download` link.
+- Element defaults live in `@layer base`, so Tailwind utilities can override them. Other rules in the CSS files are unlayered and beat utilities.
+- A `view-transition-name` must be unique on a page, or the whole transition is skipped.
 - Don't reuse short class names across components (`.left` once collided with `.actions.left`).
 - The app uses real URLs, so the server must fall back to `index.html` (see README).
 

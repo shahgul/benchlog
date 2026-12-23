@@ -17,7 +17,7 @@ export function NewItem() {
   function onSave(d: Draft, again: boolean) {
     const id = save(d)
     if (!again) {
-      navigate(`/items/${id}`, { state: { fresh: true } })
+      navigate(`/items/${id}`, { state: { fresh: true }, viewTransition: true })
       return
     }
     // keep what repeats across a batch of purchases, clear what doesn't
@@ -67,9 +67,9 @@ export function EditItem() {
       title={`Edit ${item.name}`}
       onSave={(d) => {
         save(d)
-        navigate(`/items/${item.id}`, { replace: true })
+        navigate(`/items/${item.id}`, { replace: true, viewTransition: true })
       }}
-      onCancel={() => navigate(`/items/${item.id}`, { replace: true })}
+      onCancel={() => navigate(`/items/${item.id}`, { replace: true, viewTransition: true })}
     />
   )
 }

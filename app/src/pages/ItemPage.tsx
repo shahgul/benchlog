@@ -1,6 +1,7 @@
-import { useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { artSize } from '../art/stickers'
+import ClickSpark, { type ClickSparkHandle } from '../components/bits/ClickSpark'
 import { ItemRow } from '../components/ItemRow'
 import { Hung } from '../components/Sticker'
 import { day, money } from '../format'
@@ -32,7 +33,7 @@ export default function ItemPage() {
         <h1 tabIndex={-1}>That item isn’t here.</h1>
         <p className="lead">It may have been deleted, or the link is from another browser.</p>
         <div className="actions">
-          <Link to="/" className="btn primary">
+          <Link to="/" className="btn primary" viewTransition>
             Back to the board
           </Link>
         </div>
@@ -51,6 +52,10 @@ function Details({ item }: { item: Item }) {
   const [zoom, setZoom] = useState<Attachment | null>(null)
   const dlg = useRef<HTMLDialogElement>(null)
   const asked = useRef(false)
+  const spark = useRef<ClickSparkHandle>(null)
+  useEffect(() => {
+    if (fresh) spark.current?.spark()
+  }, [fresh])
 
   const kind = KINDS[item.art]
   // "SSD" and "UPS" keep their capitals inside a sentence
@@ -82,12 +87,14 @@ function Details({ item }: { item: Item }) {
 
   return (
     <article>
-      <Link className="back" to="/">
+      <Link className="back" to="/" viewTransition>
         <span aria-hidden="true">←</span> Back to the board
       </Link>
       <div className={`item b-${kind.group}`}>
         <div className="hero holes" style={{ '--w': artSize(item.art)[0] } as CSSProperties}>
-          <Hung art={item.art} />
+          <ClickSpark ref={spark} className="spark" style={{ height: 'auto' }} sparkColor={['#29233a', '#fffdf8', '#c8452a']} sparkCount={16} sparkRadius={130} sparkSize={20} sparkWidth={4} duration={800}>
+            <Hung art={item.art} id={item.id} />
+          </ClickSpark>
         </div>
         <div className="about">
           <p>{kind.label}</p>
@@ -113,7 +120,7 @@ function Details({ item }: { item: Item }) {
           )}
 
           {item.attachments.length === 0 ? (
-            <Link className="inv" to={`/items/${item.id}/edit`}>
+            <Link className="inv" to={`/items/${item.id}/edit`} viewTransition>
               <svg viewBox="0 0 44 54" aria-hidden="true">
                 <path d="M4 3h36v47l-6-5-6 5-6-5-6 5-6-5-6 5z" />
                 <path d="M12 15h20M12 24h20M12 33h11" />
@@ -164,7 +171,7 @@ function Details({ item }: { item: Item }) {
                   className="btn danger"
                   onClick={() => {
                     remove(item.id)
-                    navigate('/', { replace: true })
+                    navigate('/', { replace: true, viewTransition: true })
                   }}
                 >
                   Delete item
@@ -172,7 +179,7 @@ function Details({ item }: { item: Item }) {
               </>
             ) : (
               <>
-                <Link to={`/items/${item.id}/edit`} className="btn primary">
+                <Link to={`/items/${item.id}/edit`} className="btn primary" viewTransition>
                   Edit
                 </Link>
                 <button
