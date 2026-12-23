@@ -34,7 +34,7 @@ export default function Backup() {
         replaceAll(parsed)
         say(`Imported ${parsed.items.length} items. Your previous list was replaced.${wasSynced ? ' Sync is now off here; sign in again to turn it on.' : ''}`)
       } catch {
-        say('That file isn’t a Benchlog backup. Choose a .json file you exported from this page.', true)
+        say('That file isn’t a Bencho backup. Choose a .json file you exported from this page.', true)
       }
     })
   }

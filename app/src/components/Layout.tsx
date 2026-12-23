@@ -59,7 +59,7 @@ export function Layout() {
               <rect x="9" y="11" width="7" height="2" rx="1" fill="currentColor" />
               <rect x="21" y="2" width="9" height="16" rx="3.5" fill="none" stroke="currentColor" strokeWidth="2" />
             </svg>
-            Benchlog
+            Bencho
           </Link>
           <nav className="tabs" aria-label="Main">
             <NavLink to="/" end>

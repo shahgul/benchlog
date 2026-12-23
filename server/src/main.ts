@@ -6,7 +6,7 @@ try {
   config = loadConfig(process.env)
 } catch (error) {
   if (!(error instanceof ConfigError)) throw error
-  console.error(`Benchlog will not start: ${error.message}`)
+  console.error(`Bencho will not start: ${error.message}`)
   process.exit(1)
 }
 
@@ -15,4 +15,4 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.once(signal, () => void app.close().then(() => process.exit(0)))
 }
 await app.listen({ port: config.port, host: config.host })
-console.log(`Benchlog is listening on ${config.host}:${config.port}. Agent access is ${config.agentTokenHash ? 'on' : 'off'}.`)
+console.log(`Bencho is listening on ${config.host}:${config.port}. Agent access is ${config.agentTokenHash ? 'on' : 'off'}.`)

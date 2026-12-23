@@ -27,7 +27,7 @@ export function createApi(fetcher: typeof fetch = (input, init) => fetch(input, 
     const res = await send(path, init)
     const body = (await res.json().catch(() => null)) as T | null
     if (!body || typeof body.serverId !== 'string' || typeof body.seq !== 'number' || !Array.isArray(body.items)) {
-      throw new ApiError(0, 'The server sent an answer Benchlog cannot read.')
+      throw new ApiError(0, 'The server sent an answer Bencho cannot read.')
     }
     return body
   }

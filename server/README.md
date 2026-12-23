@@ -2,7 +2,7 @@
 
 Serves the built app and the sync API, with SQLite (`benchlog.db`) and attachment files (`blobs/`) in one data directory. The wire contract is [`app/src/sync/protocol.ts`](../app/src/sync/protocol.ts). Needs Node 24.
 
-Production is `https://benchlog.shahgul.com`, on `prod-server-01`. See [Production](#production).
+Production is `https://bencho.shahgul.com`, on `prod-server-01`. See [Production](#production).
 
 ## Run locally
 
@@ -35,7 +35,7 @@ An empty variable counts as unset.
 | `BENCHLOG_SESSION_SECRET` | yes | At least 32 random characters. Printed with the password hash. |
 | `BENCHLOG_AGENT_TOKEN_HASH` | no | SHA-256 of the agent token. Unset: the agent routes are off. |
 | `BENCHLOG_STATIC` | no | Built app directory (`app/dist`). Unset: API only. |
-| `BENCHLOG_ORIGIN` | in production | The public origin, such as `https://benchlog.shahgul.com`. Writes from other origins are refused. |
+| `BENCHLOG_ORIGIN` | in production | The public origin, such as `https://bencho.shahgul.com`. Writes from other origins are refused. |
 | `BENCHLOG_TRUST_PROXY` | behind a proxy | Proxy addresses whose `X-Forwarded-For` is believed (`uniquelocal` for Docker behind Caddy). Unset behind a proxy, all visitors share one login limit, so a stranger can lock you out. |
 | `BENCHLOG_INSECURE_COOKIE` | no | `1` drops `Secure` from the session cookie. Local http only. |
 | `PORT`, `HOST` | no | Default `8787`, `127.0.0.1` (the image uses `0.0.0.0`). |

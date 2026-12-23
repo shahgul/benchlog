@@ -9,7 +9,7 @@ Approved by the owner, 23 Dec 2026. Updated the same day, when the tool-board de
 
 ## How to add it
 
-The sync server (`server/`) runs at `https://benchlog.shahgul.com`, which is the value for `BENCHLOG_URL`.
+The sync server (`server/`) runs at `https://bencho.shahgul.com`, which is the value for `BENCHLOG_URL`.
 
 Check which variables are set, without printing either value.
 

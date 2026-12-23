@@ -4,7 +4,7 @@ Personal inventory for electronics (laptops, tablets, monitors, cameras, charger
 
 ## Adding an item
 
-When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). An agent can save by itself only through a running sync server, at `https://benchlog.shahgul.com`.
+When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). An agent can save by itself only through a running sync server, at `https://bencho.shahgul.com`.
 
 ## Commands
 

@@ -9,10 +9,10 @@ const count = (v: unknown, fallback: number) => (typeof v === 'number' && Number
 const isAttachment = (v: unknown): v is Attachment =>
   isObject(v) && typeof v.id === 'string' && typeof v.name === 'string' && typeof v.type === 'string' && typeof v.data === 'string' && v.data.startsWith('data:')
 
-/** Fills fields added since an item was saved. Throws when the value is not a Benchlog item. */
+/** Fills fields added since an item was saved. Throws when the value is not a Bencho item. */
 export function normalizeItem(raw: unknown): Item {
   if (!isObject(raw) || typeof raw.id !== 'string' || typeof raw.name !== 'string' || typeof raw.tag !== 'number') {
-    throw new Error('Not a Benchlog item')
+    throw new Error('Not a Bencho item')
   }
   const category: Category = CATEGORIES.includes(raw.category as Category) ? (raw.category as Category) : 'Other'
   return {
@@ -40,7 +40,7 @@ export function normalizeItem(raw: unknown): Item {
 
 /** Reads stored or imported data. Throws rather than dropping anything it cannot read. */
 export function normalizeData(raw: unknown): Data {
-  if (!isObject(raw) || !Array.isArray(raw.items)) throw new Error('Not a Benchlog backup')
+  if (!isObject(raw) || !Array.isArray(raw.items)) throw new Error('Not a Bencho backup')
   const items = raw.items.map(normalizeItem)
   const highest = items.reduce((n, i) => Math.max(n, i.tag), 0)
   return { items, nextTag: Math.max(count(raw.nextTag, 1), highest + 1) }

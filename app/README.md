@@ -27,7 +27,7 @@ npm run build    # production build in dist/
 
 ## Deploy
 
-For sync and agent access, run the server in [`../server`](../server/README.md), which also serves the built app. Production is `https://benchlog.shahgul.com`.
+For sync and agent access, run the server in [`../server`](../server/README.md), which also serves the built app. Production is `https://bencho.shahgul.com`.
 
 Without it the app is a static single-page app with real URLs, so the host must serve `index.html` for unknown paths.
 

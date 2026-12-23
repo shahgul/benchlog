@@ -11,7 +11,7 @@ env_file="$server/.env.local"
 [[ ! -e "$env_file" ]] || { echo "ERROR: $env_file already exists; move it aside first" >&2; exit 1; }
 out="$(mktemp -d)"
 trap 'rm -rf "$out"' EXIT
-echo "Choose the Benchlog password (at least 12 characters). Then an agent token is shown once."
+echo "Choose the Bencho password (at least 12 characters). Then an agent token is shown once."
 docker run --rm -it --network none --user "$(id -u):$(id -g)" \
   -v "$server:/server:ro" -v "$out:/out" -w /server node:24-bookworm-slim sh -ec '
     node scripts/hash-secret.ts password > /out/env
@@ -21,7 +21,7 @@ docker run --rm -it --network none --user "$(id -u):$(id -g)" \
   '
 {
   cat "$out/env"
-  echo "BENCHLOG_ORIGIN=https://benchlog.shahgul.com"
+  echo "BENCHLOG_ORIGIN=https://bencho.shahgul.com"
   echo "BENCHLOG_TRUST_PROXY=uniquelocal"
 } | tr -d '\r' > "$env_file"
 echo "Wrote $env_file"

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Search and add Benchlog items as an agent. No dependencies.
+// Search and add Bencho items as an agent. No dependencies.
 //   BENCHLOG_URL and BENCHLOG_AGENT_TOKEN come from the environment, never from argv.
 //   node add-item.mjs search <text>
 //   node add-item.mjs add <file.json | ->
@@ -51,10 +51,10 @@ async function call(path, init = {}) {
   } catch (error) {
     const why = error.name === 'TimeoutError' ? 'timed out' : (error.cause?.code ?? error.message)
     const after = init.method === 'POST' ? ' The item may or may not have been added: search before trying again.' : ''
-    throw new Failure(`Cannot reach Benchlog (${why}).${after}`)
+    throw new Failure(`Cannot reach Bencho (${why}).${after}`)
   }
   if (response.status >= 300 && response.status < 400) {
-    throw new Failure(`Benchlog answered with a redirect (${response.status}). Check BENCHLOG_URL; a login gate may be in front of /api/agent.`)
+    throw new Failure(`Bencho answered with a redirect (${response.status}). Check BENCHLOG_URL; a login gate may be in front of /api/agent.`)
   }
   let body
   try {
@@ -68,7 +68,7 @@ async function call(path, init = {}) {
 function refuse({ status, body }) {
   const hint = status === 401 || status === 403 ? ' Check BENCHLOG_AGENT_TOKEN.' : ''
   const why = typeof body?.error === 'string' ? body.error : 'unexpected response'
-  return new Failure(`Benchlog refused the request (${status}): ${why}.${hint}`)
+  return new Failure(`Bencho refused the request (${status}): ${why}.${hint}`)
 }
 
 async function search(text) {
