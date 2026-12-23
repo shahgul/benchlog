@@ -1,56 +1,45 @@
 # Benchlog
 
-Personal inventory for electronics (laptops, tablets, monitors, cameras, chargers, cables) with warranty tracking. Owner: ShahGul. Hosting target: Cloudflare Pages or an Oracle OCI VM. Repo: github.com/shahgul/benchlog.
+Personal inventory for electronics (laptops, tablets, monitors, cameras, chargers, cables) with warranty tracking. Owner: ShahGul. Hosting target: an Oracle OCI VM, served by `../server`. Repo: github.com/shahgul/benchlog.
 
 ## Adding an item
 
-When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). No agent can save into Benchlog by itself yet, because the data lives in the owner's browser.
+When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). An agent can save by itself only through a running sync server, at `https://benchlog.shahgul.com`.
 
 ## Commands
 
 - `npm install` once, then `npm run dev` (http://localhost:5173)
-- `npm run build` runs `tsc -b` then `vite build`. Run it before finishing any change.
+- `npm run build` runs `tsc -b` then `vite build`; `npm test` runs vitest; `npm run lint` runs oxlint. Run all three before finishing any change.
 
 ## Stack
 
-Vite, React 19, TypeScript, react-router-dom (BrowserRouter), idb-keyval for storage. No UI framework and no CSS framework: all styling is in `src/index.css` using CSS variables. Fonts come from `@fontsource` packages.
+Vite, React 19, TypeScript, react-router-dom (BrowserRouter), idb-keyval for storage, vitest. No UI framework and no CSS framework: plain CSS with variables. Fonts come from `@fontsource` packages.
 
 ## Where things are
 
-- `src/types.ts`: `Item`, `Draft`, `CATEGORIES`, `CATEGORY_COLOR`
-- `src/warranty.ts`: `warrantyOf(item)` returns status (`active`, `soon`, `expired`, `none`), end date, days left, elapsed fraction. "Soon" means 30 days or fewer.
-- `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file).
-- `src/format.ts`: money (₹, en-IN), dates, `leftText`, CSV and download helpers
-- `src/components/`: `Layout` (side rail, bottom nav on mobile), `Gauge` and `GaugeHero` (the warranty cable), `CableRow`, `ItemForm`, `EmptyBench`
-- `src/pages/`: Overview `/`, Items `/items` (filters live in the URL query), ItemPage `/items/:id`, ItemFormPages `/items/new` and `/items/:id/edit`, Timeline `/timeline`, Places `/places`, Backup `/backup`, NotFound
+- `src/types.ts`: `Item` (with `spec`, `art`, `use`), `Draft`, `CATEGORIES`, `USES`
+- `src/kinds.ts`: one entry per drawing: label, board, width, category
+- `src/art/stickers.ts`: the drawings. The only copy.
+- `src/item.ts`: `normalizeItem` and `normalizeData`, used on load and on import. Add new fields there so old data keeps working.
+- `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file). Nothing is written if the saved list cannot be read.
+- `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `SyncPanel.tsx`. Sync is opt-in; IndexedDB stays the working copy.
+- `src/search.ts`: the deterministic answers behind Ask
+- `src/styles/`: `base.css` (tokens, boards, tags, long tags), then one file per area
+- `src/pages/`: Board `/`, Recent `/recent`, Ask `/ask`, ItemFormPages `/items/new` and `/items/:id/edit`, ItemPage `/items/:id`, Places `/places`, Timeline `/timeline`, Backup `/backup`, NotFound. `/items` redirects to `/`.
 
-## Owner decision, 2026-12-23: redesign to the tool board
+## Owner decision, 2026-12-23: the tool board (replaces Signal)
 
-The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a standalone file with fictional sample data. Open it in a browser and match it. It replaces "Signal" (`mockups/signal.html`, kept only as history). This decision overrides the design rules below wherever they differ. Binding points:
+The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a standalone file with fictional sample data. `mockups/signal.html` is history only. Binding points:
 
 - Benchlog is about what you own. Every item hangs as a drawing on a painted tool board, grouped by kind.
 - Tags show the name and the main spec only. No price on tags.
 - Warranty is a minor detail: nothing about it on the main screen. It stays on the item page and in ask answers.
-- Keep the plug-and-socket logo, the drawings, the on-screen Add flow and ask search. Dark mode is off by default.
-- Items need new fields (`spec`, `art`, `use`) and categories for PC parts. The drawings are also in [`../.claude/skills/benchlog-add-item/stickers.mjs`](../.claude/skills/benchlog-add-item/stickers.mjs).
-- The mockup uses plain CSS and inline SVG, with Dela Gothic One and Atkinson Hyperlegible. In the app, load fonts through `@fontsource`.
-- The mockup has no Places, Timeline or Backup screens. Keep Backup, because the data lives only in the browser. Ask the owner before removing the other two.
-- Order of work: apply the design to the app, then sync.
-- When the redesign lands, rewrite the "Stack" and "Design rules" sections to match the code.
-
-## Design rules (current code, to be replaced by the tool board)
-
-The look is currently an electronics bench.
-
-- Background is a green cutting-mat grid (`--mat`). Light "paper" surfaces use label-tape white (`--tape`) with ink text (`--ink`).
-- The warranty cable is the one memorable element: a track from purchase date to a socket, a coloured cable for the warranty left, a plug at today. When the warranty ends the plug lies loose beside the socket. Reuse `Gauge` instead of inventing new progress bars.
-- Asset tags are label-maker strips (BL-0001). Their left stripe is the category's wire colour from `CATEGORY_COLOR`. Colour is never the only signal: category and status are also written as text.
-- Status colours come from `data-status` on an ancestor, which sets `--c`: blue is active, yellow is ending within 30 days, grey or red is ended.
-- Type: Big Shoulders Display for headings and asset tags, Bricolage Grotesque for body text. Sentence case. No all-caps labels, no eyebrow labels above headings, no identical rounded cards with soft shadows.
-- Motion: cables draw in once when a list mounts. Anything else should respond to a user action. Respect `prefers-reduced-motion`.
-- Copy: plain verbs, active voice, specific errors that say how to fix the problem. Keep action names consistent ("Save item" then "Saved").
+- Keep the plug-and-socket logo, the drawings, the on-screen Add flow and ask search. Dark mode is off by default, via `html[data-scheme]`.
+- The mockup has no Places, Timeline or Backup screens. Keep all three; the owner asked on 2026-12-23 for Places and Timeline to be built in the tool-board style.
+- Plain CSS and inline SVG. Dela Gothic One for headings, Atkinson Hyperlegible for text, loaded through `@fontsource`.
+- Colour is never the only signal. Motion responds to a user action. Respect `prefers-reduced-motion`.
+- Copy: plain verbs, active voice, specific errors that say how to fix the problem.
 - Responsive down to 390 px wide, with visible keyboard focus.
-- If you add a component library, use headless primitives (Radix, React Aria) for behaviour only and style them with the existing CSS variables.
 
 ## Gotchas already hit
 
@@ -60,12 +49,20 @@ The look is currently an electronics bench.
 - Don't reuse short class names across components (`.left` once collided with `.actions.left`).
 - The app uses real URLs, so the server must fall back to `index.html` (see README).
 
+## Sync (approved, built and deployed 2026-12-24)
+
+The server is in [`../server`](../server/README.md) with its own tests (`npm test`, `npm run typecheck`). Rules:
+
+- Merging is per field, an edit beats a delete, deletes are soft, the server assigns tags.
+- Only an explicit item delete is sent. "Erase everything" and "Import" turn sync off in that browser and delete nothing on the server.
+- The agent token can only search and add.
+
+Known limits: two tabs open on one browser do not share sync state; a create whose reply is lost can come back after being removed; logging out does not revoke a copied session cookie (changing the password does).
+
 ## Roadmap
 
-1. Tool board redesign (see the owner decision above). Also fix: Overview says "things" (units) while Items says "items"; Timeline hides ended warranties until you scroll left; Items search placeholder is clipped; the "Bought" column header has no matching date; copy that says data stays in this browser must change once sync exists.
-2. Sync across devices, on hold until the redesign is done, design not yet approved. Draft: Node and Fastify plus SQLite on the OCI VM behind nginx, attachments as files on disk, one-user login with a session cookie (optional TOTP), a `rev` per item with per-field merge and edit-beats-delete, server-assigned asset tags, soft deletes, nightly backups. Keep the storage layer behind `useStore` so the app works offline and JSON export keeps working.
-3. Installable PWA with warranty expiry notifications
-4. QR labels that open `/items/:id` when scanned
-5. Service and repair history per item
+1. Installable PWA with warranty expiry notifications
+2. QR labels that open `/items/:id` when scanned
+3. Service and repair history per item
 
 Data contains serial numbers and invoices. Keep the repo private and never commit exported backups.

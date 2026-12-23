@@ -1,26 +1,30 @@
-import { Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
-import Overview from './pages/Overview'
-import Items from './pages/Items'
+import Board from './pages/Board'
+import Recent from './pages/Recent'
+import Ask from './pages/Ask'
 import ItemPage from './pages/ItemPage'
 import { NewItem, EditItem } from './pages/ItemFormPages'
-import Timeline from './pages/Timeline'
-import Places from './pages/Places'
 import Backup from './pages/Backup'
+import Places from './pages/Places'
+import Timeline from './pages/Timeline'
 import NotFound from './pages/NotFound'
 
 export default function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        <Route index element={<Overview />} />
-        <Route path="items" element={<Items />} />
+        <Route index element={<Board />} />
+        <Route path="recent" element={<Recent />} />
+        <Route path="ask" element={<Ask />} />
         <Route path="items/new" element={<NewItem />} />
         <Route path="items/:id" element={<ItemPage />} />
         <Route path="items/:id/edit" element={<EditItem />} />
-        <Route path="timeline" element={<Timeline />} />
-        <Route path="places" element={<Places />} />
         <Route path="backup" element={<Backup />} />
+        <Route path="places" element={<Places />} />
+        <Route path="timeline" element={<Timeline />} />
+        {/* the board replaced the item list */}
+        <Route path="items" element={<Navigate to="/" replace />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

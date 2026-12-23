@@ -1,61 +1,90 @@
-import { useMemo } from 'react'
+import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
-import { useStore } from '../store'
-import { CATEGORY_COLOR, type Item } from '../types'
+import { artSize } from '../art/stickers'
+import { Hung, Sticker, Tag } from '../components/Sticker'
 import { usePageTitle } from '../hooks'
-import { EmptyBench } from '../components/EmptyBench'
+import { KINDS } from '../kinds'
+import { useStore } from '../store'
+import type { Item } from '../types'
+import '../styles/places.css'
 
 const UNFILED = 'Not filed yet'
+const PAINT = ['b-computers', 'b-screens', 'b-parts', 'b-cameras', 'b-power']
+
+const things = (n: number) => `${n} ${n === 1 ? 'thing' : 'things'}`
+
+interface Place {
+  key: string
+  name: string
+  items: Item[]
+}
+
+/** One place per location, ignoring case and stray spaces. The fullest first, unfiled last. */
+function placesOf(items: Item[]): Place[] {
+  const map = new Map<string, Place>()
+  for (const item of [...items].sort((a, b) => a.tag - b.tag)) {
+    const name = item.location.trim().replace(/\s+/g, ' ')
+    const key = name.toLowerCase()
+    const place = map.get(key) ?? { key, name: name || UNFILED, items: [] }
+    place.items.push(item)
+    map.set(key, place)
+  }
+  return [...map.values()].sort((a, b) => Number(!a.key) - Number(!b.key) || b.items.length - a.items.length || a.name.localeCompare(b.name))
+}
 
 export default function Places() {
   usePageTitle('Places')
-  const { data, ready } = useStore()
-
-  const drawers = useMemo(() => {
-    const map = new Map<string, { name: string; items: Item[] }>()
-    for (const i of data.items) {
-      const raw = i.location.trim()
-      const key = raw ? raw.toLowerCase() : UNFILED
-      const entry = map.get(key) ?? { name: raw || UNFILED, items: [] }
-      entry.items.push(i)
-      map.set(key, entry)
-    }
-    return [...map.values()].sort((a, b) => (a.name === UNFILED ? 1 : b.name === UNFILED ? -1 : b.items.length - a.items.length || a.name.localeCompare(b.name)))
-  }, [data.items])
+  const { data, ready, error } = useStore()
 
   if (!ready) return null
-  if (data.items.length === 0) return <EmptyBench />
+
+  if (!data.items.length) {
+    // An unreadable list is not an empty one. The layout says what went wrong.
+    if (error) return null
+    return (
+      <div className="bare">
+        <div className="bare-board holes b-screens">
+          {(['box', 'usbcable', 'hdd'] as const).map((art) => (
+            <Sticker key={art} art={art} className="sil" />
+          ))}
+        </div>
+        <h1>No places yet</h1>
+        <p className="lead">Add something you own, say where it is kept, and it gets a shelf here.</p>
+        <div className="actions">
+          <Link to="/items/new" className="btn primary">
+            Add your first item
+          </Link>
+        </div>
+      </div>
+    )
+  }
+
+  const places = placesOf(data.items)
 
   return (
     <>
-      <h1 className="page-title">Places</h1>
-      <p className="lede">Where everything lives, so you stop turning the house over for one HDMI cable.</p>
-      <div className="drawers">
-        {drawers.map((d) => (
-          <section key={d.name} className="drawer" aria-label={d.name}>
-            <header className="drawer-head">
-              <span className="holder">
-                <span className="tape">{d.name}</span>
-              </span>
-              <span className="muted">
-                {d.items.length} {d.items.length === 1 ? 'item' : 'items'}
-              </span>
+      <h1>Places</h1>
+      <p className="lead">Where everything is kept, one board for each place.</p>
+      <div className="shelves">
+        {places.map((place, n) => (
+          <section key={place.key} className={`board ${PAINT[n % PAINT.length]}`} aria-labelledby={`place-${n}`}>
+            <header>
+              <h2 id={`place-${n}`}>{place.name}</h2>
+              <span className="num">{things(place.items.length)}</span>
             </header>
-            <ul>
-              {d.items.map((i) => (
-                <li key={i.id}>
-                  <Link to={`/items/${i.id}`}>
-                    <i style={{ background: CATEGORY_COLOR[i.category] }} aria-hidden="true" />
-                    <span>
-                      {i.name}
-                      {i.quantity > 1 && <span className="qty">×{i.quantity}</span>}
+            <ul className="pegs holes">
+              {place.items.map((item) => (
+                <li key={item.id}>
+                  <Link className="thing" to={`/items/${item.id}`}>
+                    <span className="sr">{KINDS[item.art].label}: </span>
+                    <span className="hold" style={{ '--w': artSize(item.art)[0] } as CSSProperties}>
+                      <Hung art={item.art} />
                     </span>
-                    <small>{i.category}</small>
+                    <Tag item={item} />
                   </Link>
                 </li>
               ))}
             </ul>
-            <div className="handle" aria-hidden="true" />
           </section>
         ))}
       </div>

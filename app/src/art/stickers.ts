@@ -1,17 +1,16 @@
-// Benchlog stickers: the drawing kit and existing drawings from the approved tool-board design.
-// Entry: key: [width, height, () => svgString]. New drawings go in ART.
-// The fragments are wrapped in one ink-outlined <g> by pic() below.
+// The tool-board drawings: flat paint, one ink outline. Entry: key: [width, height, () => svg fragments].
+// This is the only copy. The benchlog-add-item skill points here.
 const K='#29233a',W='#fffdf8',S='#c8ccd4',D='#474c63',M='#6b7189',O='#e2603a',Y='#f4bd3d',G='#3b8a68',B='#4a78b8',A='#8cc3dc',N='#a9dac9';
-const r=(x,y,w,h,q,f)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
-const c=(x,y,q,f)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
-const p=(d,f='none')=>`<path d="${d}" fill="${f}"/>`;
-const flat=(d,f)=>`<path d="${d}" fill="${f}" stroke="none"/>`;
-const tube=(d,w,f)=>`<path class="cable" d="${d}" fill="none" stroke-width="${w+5}"/><path class="cable" d="${d}" fill="none" stroke="${f}" stroke-width="${w}"/>`;
-const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
-const fan=(x,y,q,f)=>c(x,y,q,f)+rep(7,i=>`<path transform="rotate(${i*360/7} ${x} ${y})" d="M${x} ${y-6}Q${x+q*.55} ${y-q*.5} ${x+q*.2} ${y-q+4}" fill="none"/>`)+c(x,y,q*.24,Y);
-const stick=(x,y,f)=>r(x+6,y+38,158,10,0,Y)+p(`M${x} ${y+10}l10-8h40l6 6h58l6-6h40l10 8v30h-170z`,f)+r(x+58,y+18,54,12,2,W)+rep(12,i=>p(`M${x+17+i*12.5} ${y+43}v4`));
-const ring=(x,y,q)=>`M${x} ${y-q}a${q} ${q} 0 1 1-.1 0`;
-const ART={
+const r=(x:number,y:number,w:number,h:number,q:number,f:string)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${q}" fill="${f}"/>`;
+const c=(x:number,y:number,q:number,f:string)=>`<circle cx="${x}" cy="${y}" r="${q}" fill="${f}"/>`;
+const p=(d:string,f='none')=>`<path d="${d}" fill="${f}"/>`;
+const flat=(d:string,f:string)=>`<path d="${d}" fill="${f}" stroke="none"/>`;
+const tube=(d:string,w:number,f:string)=>`<path class="cable" d="${d}" fill="none" stroke-width="${w+5}"/><path class="cable" d="${d}" fill="none" stroke="${f}" stroke-width="${w}"/>`;
+const rep=(n:number,f:(i:number)=>string)=>Array.from({length:n},(_,i)=>f(i)).join('');
+const fan=(x:number,y:number,q:number,f:string)=>c(x,y,q,f)+rep(7,i=>`<path transform="rotate(${i*360/7} ${x} ${y})" d="M${x} ${y-6}Q${x+q*.55} ${y-q*.5} ${x+q*.2} ${y-q+4}" fill="none"/>`)+c(x,y,q*.24,Y);
+const stick=(x:number,y:number,f:string)=>r(x+6,y+38,158,10,0,Y)+p(`M${x} ${y+10}l10-8h40l6 6h58l6-6h40l10 8v30h-170z`,f)+r(x+58,y+18,54,12,2,W)+rep(12,i=>p(`M${x+17+i*12.5} ${y+43}v4`));
+const ring=(x:number,y:number,q:number)=>`M${x} ${y-q}a${q} ${q} 0 1 1-.1 0`;
+const ART=({
 laptop:[210,136,()=>r(30,5,150,100,8,D)+r(38,13,134,82,3,A)+flat('M39 74L104 14h30L50 94H39z','#b9deec')+r(92,40,66,40,3,W)+p('M101 52h46M101 62h32')+p('M12 105h186l8 16q0 10-10 10H14q-10 0-10-10z',S)+p('M84 105h42l-5 8H89z',W)],
 phone:[100,150,()=>r(22,4,56,140,11,O)+r(28,10,44,128,6,'#f8e6c9')+c(50,18,2,K)+r(34,34,32,24,4,Y)+rep(6,i=>r(34+i%3*12,68+(i/3|0)*13,8,8,2,[G,B,O,A,Y,N][i]))+p('M42 130h16')],
 tablet:[150,118,()=>r(5,6,140,106,10,D)+r(15,15,120,88,3,W)+p('M30 78q14-46 30-14t24-8 16-20')+c(108,40,9,Y)+p('M30 90h50')],
@@ -38,8 +37,15 @@ ups:[150,140,()=>r(34,126,20,9,2,K)+r(96,126,20,9,2,K)+r(24,5,102,123,9,D)+r(40,
 usbcable:[150,132,()=>tube('M75 106q26 14 42-2',7,O)+tube(ring(72,60,48),7,O)+tube(ring(74,60,37),7,O)+tube(ring(72,62,26),7,O)+tube('M46 62q-18 40-26 48',7,O)+r(112,84,18,26,5,S)+r(116,74,10,11,3,W)+r(10,104,18,20,5,S)+r(62,4,22,42,4,K)],
 dpcable:[100,112,()=>tube('M50 84q20 12 30 6',6,M)+tube(ring(48,46,35),6,M)+tube(ring(50,46,25),6,M)+tube(ring(48,48,15),6,M)+tube('M16 58v26',6,M)+r(5,82,22,16,3,K)+p('M9 98h14v9H9z',S)+r(72,76,22,20,3,K)+p('M76 96h14v9H76z',S)+r(41,4,16,32,3,Y)],
 charger:[100,100,()=>r(30,5,8,22,2,S)+r(62,5,8,22,2,S)+r(16,22,68,72,14,W)+r(34,40,32,9,4.500,K)+r(34,56,32,9,4.500,K)+r(38,73,24,11,1,O)],
+box:[100,96,()=>p('M12 32l38-18 38 18-38 18z',Y)+p('M12 32v40l38 18V50z',O)+p('M88 32v40L50 90V50z','#c94f2d')+p('M31 23l38 18v14')],
 powerbank:[100,136,()=>r(36,2,28,12,3,S)+r(18,9,64,122,12,B)+p('M54 38L36 70h13l-4 26 19-34H51z',Y)+rep(4,i=>c(35+i*10,117,2.800,i<3?W:B))]
-};
-const pic=(it,cls='')=>{const a=ART[it.art];return `<svg class="${cls}" viewBox="0 0 ${a[0]} ${a[1]}" aria-hidden="true"><g stroke="${K}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${a[2]()}</g></svg>`};
+}) satisfies Record<string,[number,number,()=>string]>;
+export type ArtKey = keyof typeof ART
 
-export{K,ART,pic};
+export const isArtKey = (k: unknown): k is ArtKey => typeof k === 'string' && Object.hasOwn(ART, k)
+
+export const artSize = (k: ArtKey): [number, number] => [ART[k][0], ART[k][1]]
+
+/** The inside of the drawing's <svg>. Built only from the constants above, never from user data. */
+export const artMarkup = (k: ArtKey) =>
+  `<g stroke="${K}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${ART[k][2]()}</g>`

@@ -1,0 +1,18 @@
+# Only app/ and server/ go into the image. Never data, secrets or exported backups.
+*
+!app
+!server
+**/node_modules
+**/dist
+app/mockups
+**/*.test.ts
+**/*.test.mjs
+**/.env
+**/.env.*
+**/*.local
+**/*.db
+**/*.db-*
+**/blobs
+**/data
+**/backups
+**/benchlog-*.json

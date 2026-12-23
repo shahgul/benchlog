@@ -1,0 +1,28 @@
+# Run from server/: docker compose -f compose.example.yaml up -d --build
+# Secrets live in server/.env.local (copy .env.example; the file is gitignored). None belong here.
+services:
+  benchlog:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: shahgul/benchlog:local
+    container_name: benchlog
+    restart: unless-stopped
+    env_file: .env.local
+    ports:
+      - "127.0.0.1:8787:8787"
+    read_only: true
+    tmpfs:
+      - /tmp
+    volumes:
+      - benchlog-data:/data
+      - benchlog-backups:/backups
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 256m
+
+volumes:
+  benchlog-data:
+  benchlog-backups:

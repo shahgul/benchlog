@@ -1,0 +1,40 @@
+/* Places and Timeline. Boards, tags and long tags come from base.css and shell.css. */
+
+/* places: one painted board per location, things hung in a row */
+.shelves { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; margin-top: 22px }
+.pegs { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); column-gap: 8px; padding: 22px 10px 4px }
+.pegs li { display: contents }
+/* drawings keep their relative sizes */
+.hold { align-self: end; justify-self: center; width: min(100%, calc(var(--w) * 0.8px)) }
+.hold .art { display: block }
+
+/* timeline: the whole span fits the width, so nothing hides off to one side */
+.tl-sum { margin-top: 14px; max-width: 62ch }
+.tl { margin-top: 14px }
+/* the side margins match the track's place inside a long tag */
+.tl-axis { position: sticky; top: 0; z-index: 2; padding: 6px 26px 4px 92px; background: var(--wall); font-size: 14px }
+.tl-axis > div { position: relative; height: 40px }
+.tl-axis span { position: absolute; line-height: 20px; white-space: nowrap }
+.tl-now { top: 0; font-weight: 700 }
+.tl-year { bottom: 0; padding-left: 3px; border-left: 2px solid var(--line); color: var(--soft) }
+.rows.tl-rows { grid-template-columns: minmax(0, 1fr) }
+.tl-rows small { overflow-wrap: anywhere }
+.tl-rows .row { padding-block: 0 }
+.tl-rows .row > span:nth-child(2) { padding-block: 8px }
+.tl-status { display: block; margin-top: 2px; color: var(--ink) }
+.tl-word { display: inline-block; margin-right: 4px; padding: 0 6px; border: 2px solid var(--ink); border-radius: 6px; font-weight: 700; font-size: 13px }
+.tl-status[data-status='expired'] .tl-word { border-color: var(--out); background: var(--out); color: #fff }
+.tl-status[data-status='soon'] .tl-word { background: var(--soon) }
+.tl-status[data-status='active'] .tl-word { border-color: var(--ok); background: var(--ok); color: #fff }
+
+.tl-track { position: relative; display: block; height: 22px; margin-top: 4px }
+.tl-grid, .tl-today, .tl-bar { position: absolute }
+.tl-grid { top: 0; bottom: 0; border-left: 2px solid #d8d1c8 }
+.tl-bar { top: 5px; height: 12px; min-width: 6px; border: 2px solid var(--ink); border-radius: 6px; background: var(--ok) }
+.tl-bar[data-status='soon'] { background: var(--soon) }
+.tl-bar[data-status='expired'] { border-style: dashed; background: repeating-linear-gradient(135deg, var(--paper) 0 4px, #c9c2cf 4px 7px) }
+.tl-today { top: 0; bottom: 0; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink) }
+
+@media (forced-colors: active) {
+  .tl-bar, .tl-today { forced-color-adjust: none }
+}
