@@ -76,8 +76,6 @@ Known limits: two tabs open on one browser do not share sync state; a create who
 
 ## Roadmap
 
-1. Installable PWA with warranty expiry notifications
-2. QR labels that open `/items/:id` when scanned
-3. Service and repair history per item
+The to-do list is in [`README.md`](README.md#roadmap). Keep it there only.
 
 Data contains serial numbers and invoices. Keep the repo private and never commit exported backups.

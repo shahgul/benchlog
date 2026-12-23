@@ -37,9 +37,35 @@ The working copy lives in your browser (IndexedDB), so it works offline. Without
 
 ## Roadmap
 
-- Installable PWA with warranty expiry notifications
-- QR labels that open an item's page when scanned
-- Service and repair history per item
+Agreed with the owner on 2026-12-24. Bencho is for everything they own, not only what plugs in. Nothing below is built yet.
+
+In order:
+
+- [ ] Item status: owned, lent, sold, given away, lost, binned, with date, person and sale price. A lent item shows as an empty hook
+- [ ] Boards beyond electronics, one at a time: appliances, furniture, tools, bags and wearables, vehicles, documents. Needs kind, board and drawing separated, a status field (above) and drawings for TV and game controller
+- [ ] Installable PWA with quick capture (photo, name, place; finish later), with compressed photos (files over 4 MB are refused today)
+- [ ] Dates that matter and reminders: warranty, AC service, filters, insurance, PUC, return window; a private calendar feed
+- [ ] Service and repair history per item, with cost and bill
+- [ ] Links and kits: charger to laptop, lens to camera, parts to a PC
+- [ ] Nested places, and QR labels that open a container or an item
+- [ ] Home record for insurance: printable list by room with photos, serials and values
+- [ ] Device scan: a script that reads a PC's hardware and proposes items
+
+Ideas from a second review (Claude Opus):
+
+- [ ] Wishlist drawn as empty outlines on the board; buying one fills it
+- [ ] "Walk the room": a yearly still here / moved / gone check that records when each thing was last seen
+- [ ] Packing boards: save a set such as a photo trip and tick it off both ways
+
+Also open:
+
+- [ ] Ask searches notes
+- [ ] Agent add can attach invoices
+- [ ] Invoice auto-fill and PC build questions (AI, optional; manual entry stays complete)
+
+Data model changes these need: several warranties per item with their own start and provider, a few fields per kind (size, material, registration number), splitting a quantity into single units, acquisition type (bought, gift, inherited) and attachments stored apart from the item with thumbnails.
+
+Not planned: grocery, medicine or consumable stock; estimated resale value or depreciation; budgets and EMIs (the finance app); a second Android share target (Capture can send to Bencho); scans of Aadhaar, passport or PAN; family accounts; price tracking or retailer scraping; AI as the only way to do anything.
 
 ## Design
 
