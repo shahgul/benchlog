@@ -32,8 +32,8 @@ main:focus { outline: none }
 .pick button[aria-pressed='true'] { color: #fff; font-weight: 700 }
 .pick .pill { position: absolute; inset: 0; z-index: -1; border-radius: 9px; background: #29233a }
 .filters { display: flex; align-items: flex-start; gap: 12px; margin: 18px 0 14px }
-.ribbons { flex: 1; min-width: 0; display: flex; gap: 10px 12px }
-.filters .pick { flex: 0 1 auto; flex-wrap: nowrap; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none }
+.ribbons { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 10px 12px }
+.filters .pick { flex: 0 0 auto; flex-wrap: nowrap; max-width: 100%; min-width: 0; margin: 0; overflow-x: auto; scrollbar-width: none }
 .filters .pick button { flex: none }
 .said { flex: none }
 /* what the board is narrowed to, and the way back: as tall as a ribbon, so nothing moves */
@@ -45,7 +45,7 @@ main:focus { outline: none }
   .showing > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
 }
 @media (max-width: 759px) {
-  .ribbons { flex-direction: column }
+  .ribbons { flex-direction: column; flex-wrap: nowrap }
   /* the way out sits beside the first ribbon only, so a second ribbon keeps the full width */
   .filters { position: relative }
   .filters .pick { width: fit-content; max-width: 100% }
