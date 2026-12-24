@@ -24,7 +24,7 @@ Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run
 - `src/art/stickers.ts`: the drawings. The only copy.
 - `src/item.ts`: `normalizeItem` and `normalizeData`, used on load and on import. Add new fields there so old data keeps working.
 - `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file). Nothing is written if the saved list cannot be read.
-- `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `SyncPanel.tsx`. Sync is opt-in; IndexedDB stays the working copy.
+- `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `auto.ts` (turning on and checking for changes), `SyncPanel.tsx`. IndexedDB stays the working copy.
 - `src/search.ts`: the deterministic answers behind Ask
 - `src/styles/`: `base.css` (tokens, boards, tags, long tags), then one file per area
 - `src/components/ui/`: `Select`, `DateField`, `Stepper` (shadcn / 21st.dev patterns in the tool-board look). `src/components/bits/`: React Bits sources (`CountUp`, `ClickSpark`)
@@ -74,6 +74,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 
 The server is in [`../server`](../server/README.md) with its own tests (`npm test`, `npm run typecheck`). Rules:
 
+- Sync is automatic (owner, 2026-12-24): it turns on for a signed-in browser and an open, visible page asks for changes every 15 s. There is no manual sync button. A browser holding items asks before its first upload. An expired sign-in never turns sync off; only "Turn off sync", import and erase do (`stopped`).
 - Merging is per field, an edit beats a delete, deletes are soft, the server assigns tags.
 - Only an explicit item delete is sent. "Erase everything" and "Import" turn sync off in that browser and delete nothing on the server.
 - The agent token can only search and add.

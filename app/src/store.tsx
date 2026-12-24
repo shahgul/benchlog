@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { get, set, setMany } from 'idb-keyval'
 import { normalizeData } from './item'
 import { ApiError, createApi } from './sync/api'
+import { connect, hasNews, mayConnect, turnedOff } from './sync/auto'
 import { serial, syncRound, type Host } from './sync/engine'
 import { freshState, isOn, recordRemoval, type SyncState } from './sync/merge'
 import type { Data, Draft, Item } from './types'
@@ -13,6 +14,9 @@ const empty: Data = { items: [], nextTag: 1 }
 const never = freshState()
 /** How long after a change before it is sent. */
 const DELAY = 3000
+/** How often an open, visible page asks the server for news. */
+const POLL = 15_000
+const EXPIRED = 'Your sign-in has expired. Your list is saved here, and syncing carries on once you sign in again.'
 const api = createApi()
 
 export interface Sync {
@@ -20,11 +24,12 @@ export interface Sync {
   busy: boolean
   /** Why the last attempt failed, or ''. */
   error: string
+  /** The server no longer accepts this sign-in. Sync stays on and resumes after signing in. */
+  expired: boolean
   /** No password when a login proxy has already signed the visitor in. */
   signIn: (password?: string) => Promise<void>
   /** Agrees to the first upload of what is already in this browser. */
   confirmUpload: () => void
-  syncNow: () => void
   signOut: () => void
 }
 
@@ -51,6 +56,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [syncError, setSyncError] = useState('')
+  const [expired, setExpired] = useState(false)
+  /** The last attempt failed, so the next successful look at the server tries again. */
+  const failed = useRef(false)
   const loaded = useRef(false)
   // The refs are what is true now: sync reads them between renders, so no edit is missed.
   const dataRef = useRef(data)
@@ -72,6 +80,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     saved.catch(() => {})
   }, [])
 
+  const report = useCallback((e: unknown) => {
+    failed.current = true
+    const signedOut = e instanceof ApiError && e.status === 401
+    setExpired(signedOut)
+    setSyncError(signedOut ? EXPIRED : e instanceof Error ? e.message : 'Sync failed. It will try again.')
+  }, [])
+
   const runner = useRef<(() => Promise<void>) | null>(null)
   /** Runs one sync, never two at once. */
   const run = useCallback(() => {
@@ -87,26 +102,48 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setBusy(true)
       try {
         const { skipped } = await syncRound(host, api)
-        if (host.alive()) setSyncError(skipped.length ? `Not uploaded, because a file is over 4 MB: ${skipped.join(', ')}. Attach a smaller file.` : '')
-      } catch (e) {
         if (!host.alive()) return
-        if (e instanceof ApiError && e.status === 401) {
-          commit(dataRef.current, { ...syncRef.current, signedOut: true })
-          setSyncError('You have been signed out. Your list is still here. Reload the page or sign in again to keep syncing.')
-        } else {
-          setSyncError(e instanceof Error ? e.message : 'Sync failed. Try again.')
-        }
+        failed.current = false
+        setExpired(false)
+        setSyncError(skipped.length ? `Not uploaded, because a file is over 4 MB: ${skipped.join(', ')}. Attach a smaller file.` : '')
+      } catch (e) {
+        if (host.alive()) report(e)
       } finally {
         setBusy(false)
       }
     })
     return runner.current()
-  }, [commit])
+  }, [commit, report])
 
   const schedule = useCallback(() => {
     window.clearTimeout(timer.current)
     if (isOn(syncRef.current)) timer.current = window.setTimeout(run, DELAY)
   }, [run])
+
+  /** Syncs, first turning sync on if this visitor is signed in and never turned it off. */
+  const resume = useCallback(async () => {
+    if (!loaded.current) return
+    if (mayConnect(syncRef.current)) {
+      const mine = epoch.current
+      if (!(await api.signedIn()) || epoch.current !== mine) return
+      commit(dataRef.current, connect(syncRef.current, dataRef.current.items.length))
+    }
+    await run()
+  }, [commit, run])
+
+  /** What the open page does every few seconds. */
+  const look = useCallback(async () => {
+    if (document.visibilityState !== 'visible' || !loaded.current) return
+    if (!isOn(syncRef.current)) return resume()
+    const mine = epoch.current
+    try {
+      const news = await hasNews(api, syncRef.current)
+      if (epoch.current === mine && (news || failed.current)) await run()
+    } catch (e) {
+      // Being offline is normal and the next look will try again. An expired sign-in needs the person.
+      if (epoch.current === mine && e instanceof ApiError && e.status === 401) report(e)
+    }
+  }, [report, resume, run])
 
   useEffect(() => {
     let stale = false
@@ -117,27 +154,29 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const nextSync = s ? { ...freshState(), ...s } : never
         loaded.current = true
         commit(nextData, nextSync)
-        run()
+        resume()
       })
       .catch(() => setError('Your saved list could not be read, so changes are not being saved. Reload the page to try again.'))
       .finally(() => setReady(true))
     return () => {
       stale = true
     }
-  }, [commit, run])
+  }, [commit, resume])
 
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState === 'visible') run()
+      if (document.visibilityState === 'visible') resume()
     }
-    window.addEventListener('online', run)
+    window.addEventListener('online', resume)
     document.addEventListener('visibilitychange', onVisible)
+    const poll = window.setInterval(look, POLL)
     return () => {
-      window.removeEventListener('online', run)
+      window.clearInterval(poll)
+      window.removeEventListener('online', resume)
       document.removeEventListener('visibilitychange', onVisible)
       window.clearTimeout(timer.current)
     }
-  }, [run])
+  }, [look, resume])
 
   const save = useCallback(
     (draft: Draft) => {
@@ -182,7 +221,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       epoch.current++
       window.clearTimeout(timer.current)
       setSyncError('')
-      commit(next, used ? freshState() : never)
+      setExpired(false)
+      commit(next, used ? turnedOff(freshState()) : never)
       if (used) api.logout().catch(() => {})
     },
     [commit],
@@ -201,14 +241,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       const s = syncRef.current
       // With nothing in the browser there is nothing to ask about before the first upload.
-      commit(dataRef.current, { ...s, signedOut: false, signedInOnce: s.signedInOnce || !dataRef.current.items.length })
+      setExpired(false)
+      commit(dataRef.current, { ...s, stopped: false, signedOut: false, signedInOnce: s.signedInOnce || !dataRef.current.items.length })
       run()
     },
     [commit, run],
   )
 
   const confirmUpload = useCallback(() => {
-    commit(dataRef.current, { ...syncRef.current, signedInOnce: true, signedOut: false })
+    commit(dataRef.current, { ...syncRef.current, signedInOnce: true, signedOut: false, stopped: false })
     run()
   }, [commit, run])
 
@@ -216,13 +257,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     epoch.current++
     window.clearTimeout(timer.current)
     setSyncError('')
-    commit(dataRef.current, { ...syncRef.current, signedOut: true })
+    setExpired(false)
+    commit(dataRef.current, turnedOff(syncRef.current))
     api.logout().catch(() => {})
   }, [commit])
 
   const sync = useMemo<Sync>(
-    () => ({ state, busy, error: syncError, signIn, confirmUpload, syncNow: run, signOut }),
-    [state, busy, syncError, signIn, confirmUpload, run, signOut],
+    () => ({ state, busy, error: syncError, expired, signIn, confirmUpload, signOut }),
+    [state, busy, syncError, expired, signIn, confirmUpload, signOut],
   )
   const value = useMemo(
     () => ({ data, ready, error, save, remove, addMany, replaceAll, clear, sync }),

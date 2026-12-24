@@ -14,6 +14,8 @@ export interface SyncState {
   /** The first upload has been agreed to (or there was nothing to upload). */
   signedInOnce: boolean
   signedOut: boolean
+  /** The person turned sync off here, so it must not turn itself back on. */
+  stopped?: boolean
   serverId: string
   seq: number
   lastSynced: number
