@@ -70,7 +70,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Don't reuse short class names across components (`.left` once collided with `.actions.left`).
 - The app uses real URLs, so the server must fall back to `index.html` (see README).
 
-## Sync (approved, built and deployed 2026-12-24)
+## Sync (approved, built and deployed 2026-12-24; automatic since the same day)
 
 The server is in [`../server`](../server/README.md) with its own tests (`npm test`, `npm run typecheck`). Rules:
 

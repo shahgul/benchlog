@@ -6,7 +6,7 @@ A catalogue of everything you own that plugs in: laptops, PC parts, cameras, cha
 
 | Route | What it does |
 | --- | --- |
-| `/` | The board: every item by group, filtered by how you use it |
+| `/` | The board: every item by group, filtered by how you use it; three or more of a kind share a folder |
 | `/recent` | This year's purchases by month, with what they cost |
 | `/ask` | Search that answers: where something is, what it cost, whether it is covered (also `Ctrl+K` or `/`) |
 | `/items/new` | Add an item with a live preview, or "Save and add another" for a batch |
@@ -33,7 +33,7 @@ Without it the app is a static single-page app with real URLs, so the host must 
 
 ## Data
 
-The working copy lives in your browser (IndexedDB), so it works offline. Without signing in to sync, nothing leaves your device. Signed in, items and attachments are also stored on your server. Backups include serial numbers and invoices, so keep them out of public repos.
+The working copy lives in your browser (IndexedDB), so it works offline. Without signing in to sync, nothing leaves your device. Signed in, items and attachments are also stored in the database on your server. Sync is automatic: it turns on for a signed-in browser (after asking, if the browser already holds items), an open page checks for changes every 15 seconds, and changes made offline or after an expired sign-in go up later. "Turn off sync" on the Sync page stops it. Backups include serial numbers and invoices, so keep them out of public repos.
 
 ## Roadmap
 
@@ -42,7 +42,7 @@ Agreed with the owner on 2026-12-24. Bencho is for everything they own, not only
 In order:
 
 - [ ] Item status: owned, lent, sold, given away, lost, binned, with date, person and sale price. A lent item shows as an empty hook
-- [ ] Boards beyond electronics, one at a time: appliances, furniture, tools, bags and wearables, vehicles, documents. Needs kind, board and drawing separated, a status field (above) and drawings for TV and game controller
+- [ ] Boards beyond electronics, one at a time: appliances, furniture, tools, bags and wearables, vehicles, documents. Needs kind, board and drawing separated, a status field (above) and a drawing for game controllers
 - [ ] Installable PWA with quick capture (photo, name, place; finish later), with compressed photos (files over 4 MB are refused today)
 - [ ] Dates that matter and reminders: warranty, AC service, filters, insurance, PUC, return window; a private calendar feed
 - [ ] Service and repair history per item, with cost and bill
