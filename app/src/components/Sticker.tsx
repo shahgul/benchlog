@@ -10,8 +10,9 @@ export function Sticker({ art, className, style }: { art: DrawingKey; className?
 
 /** A drawing hanging in front of its painted outline. */
 export function Hung({ art, id }: { art: DrawingKey; id?: string }) {
+  // --ar lets a phone give every drawing the same height without stretching it
   return (
-    <span className="art" style={id ? travels(id) : undefined}>
+    <span className="art" style={{ ...(id ? travels(id) : {}), '--ar': artSize(art)[0] / artSize(art)[1] } as CSSProperties}>
       <Sticker art={art} className="sil" />
       <Sticker art={art} className="live" />
     </span>

@@ -110,3 +110,35 @@ main:focus { outline: none }
 @media (prefers-reduced-motion: reduce) {
   .thing:hover .live, .thing:active .live { transform: none }
 }
+
+/* room between neighbours on a wide screen */
+@media (min-width: 760px) {
+  .hang { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); column-gap: 24px }
+  .hang .thing, .hang li.pocket { padding-bottom: 32px }
+  .shelves .pegs { column-gap: 24px }
+  .pegs .thing { padding-bottom: 30px }
+}
+
+/* phones: an even three across, every drawing the same height, nothing left on a line of its own */
+@media (max-width: 759px) {
+  .hang, .shelves .pegs { grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-flow: row dense; column-gap: 8px; padding: 22px 8px 4px }
+  .hang .thing, .hang li.pocket { grid-column: span 1 }
+  .hang .thing, .pegs .thing { padding-bottom: 22px }
+  .hang .art, .pegs .art { justify-self: center; width: min(100%, calc(78px * var(--ar, 1))) }
+  .pegs .hold { width: 100% }
+  .pegs .art { margin-inline: auto }
+  .hang .tag, .pegs .tag { font-size: 13px }
+  .hang .spec, .pegs .spec { font-size: 12px; padding: 3px 5px }
+  .hang .tag .txt, .pegs .tag .txt { padding: 4px 5px 6px }
+  .pick { flex-wrap: nowrap; width: 100%; overflow-x: auto; scrollbar-width: none }
+  .pick button { flex: none; padding: 0 12px }
+}
+
+/* a folder's contents on a phone */
+.sheet { width: 100%; max-width: 100%; max-height: 82vh; margin: auto 0 0; padding: 0; border: 2.5px solid #29233a; border-bottom: 0; border-radius: 18px 18px 0 0; background: #fffdf8; color: #29233a; --ink: #29233a; --soft: #5a5268; --ring: #29233a }
+.sheet::backdrop { background: rgb(20 16 32 / 0.55) }
+.sheet > div { padding: 0 12px calc(14px + env(safe-area-inset-bottom)) }
+.sheet header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; background: #fffdf8 }
+.sheet .row { padding-block: 0 }
+.sheet .row > span:nth-child(2) { padding-block: 8px }
+

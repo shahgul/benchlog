@@ -79,7 +79,7 @@ export default function Recent() {
                       <b>{k.label}</b>
                       <small>{i.name}</small>
                       <small>{day(i.purchaseDate)}</small>
-                      <span className="num">
+                      <span className={`num${i.price == null ? ' unpriced' : ''}`}>
                         {i.price == null ? 'Price not recorded' : `${money(i.price)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`}
                       </span>
                     </span>

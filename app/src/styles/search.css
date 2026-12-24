@@ -33,3 +33,16 @@
   .answer .say { border-bottom: 0; border-right: 2.5px solid var(--ink); padding: 28px; align-content: center; display: grid }
   .answer a { align-content: center }
 }
+
+/* phones: three across, and no line saying a price is missing */
+@media (max-width: 759px) {
+  .bench { grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 8px }
+  .bench .stand { min-height: 84px; padding: 0 6px; border-bottom-width: 9px }
+  .bench .stand svg { max-height: 76px }
+  .bench .cap { font-size: 13px; overflow-wrap: anywhere }
+  .bench .cap small { font-size: 12px }
+  .bench .unpriced { display: none }
+  .rows .row { padding-block: 0 }
+  .rows .row > span:nth-child(2) { padding-block: 8px }
+}
+
