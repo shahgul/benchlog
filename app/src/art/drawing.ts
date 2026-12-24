@@ -1,26 +1,63 @@
 import type { Item } from '../types'
 import type { ArtKey, DrawingKey } from './stickers'
 
-type Named = Pick<Item, 'art' | 'name' | 'brand' | 'model'>
+type Named = Pick<Item, 'art' | 'name' | 'brand' | 'model'> & Partial<Pick<Item, 'spec'>>
+
+/** Things saved as the plain box before they had a drawing: the first match names the kind. */
+const BOXED: [RegExp, ArtKey][] = [
+  [/\b(straightener|airstrait)\b/, 'straightener'],
+  [/\bcurler\b/, 'curler'],
+  [/\b(geyser|water heater)\b/, 'geyser'],
+  [/\b(air purifier|purifier)\b/, 'purifier'],
+  [/\b(washing machine|washer)\b/, 'washer'],
+  [/\b(fridge|refrigerator)\b/, 'fridge'],
+  [/\b(ac|air conditioner)\b/, 'ac'],
+  [/\bfan\b/, 'fan'],
+  [/\bwatch\b/, 'watch'],
+  [/\b(eneloop|battery|batteries|rechargeables?|rechargeable cells)\b/, 'battery'],
+  [/\bvacuum\b/, 'vacuum'],
+  [/\begg boiler\b/, 'eggboiler'],
+  [/\b(trimmer|shaver)\b/, 'trimmer'],
+  [/\b(glucometer|glucose)\b/, 'glucometer'],
+  [/\b(gamesir|gamepad|controller)\b/, 'gamepad'],
+]
 
 const words = (i: Named) => `${i.brand} ${i.name} ${i.model}`.toLowerCase()
 
 /** The kind an item hangs as. A TV saved as a monitor, before TVs had their own drawing, counts as a TV. */
 export function kindKey(i: Named): ArtKey {
+  if (i.art === 'box') {
+    const w = `${words(i)} ${(i.spec ?? '').toLowerCase()}`
+    return BOXED.find(([match]) => match.test(w))?.[1] ?? 'box'
+  }
   return i.art === 'monitor' && /\b(tv|television|bravia)\b/.test(words(i)) ? 'tv' : i.art
 }
 
 /** What to draw: phones and tablets differ by make, so two of them do not look the same. */
 export function drawing(i: Named): DrawingKey {
   const w = words(i)
+  // the colour the owner noted picks between bodies of one model
+  const spec = (i.spec ?? '').toLowerCase()
+  if (i.art === 'earbuds') {
+    if (/\b(airpods|apple)\b/.test(w)) return 'earbuds-apple'
+    if (/\b(galaxy|samsung)\b/.test(w)) return 'earbuds-samsung'
+  }
   if (i.art === 'phone') {
-    if (/\b(iphone|apple)\b/.test(w)) return 'phone-apple'
+    if (/\b(iphone|apple)\b/.test(w)) return /\bpro\b/.test(w) ? 'phone-apple' : 'phone-iphone'
     if (/\b(pixel|google)\b/.test(w)) return 'phone-pixel'
     if (/\b(samsung|galaxy)\b/.test(w)) return 'phone-samsung'
+    if (/\bmoto(rola)? g\d/.test(w)) return 'phone-moto-g'
+    if (/\b(moto|motorola)\b/.test(w)) return 'phone-moto-edge'
+    if (/\brealme\b/.test(w)) return 'phone-realme'
+    if (/\blg\b/.test(w)) return 'phone-lg'
   }
   if (i.art === 'tablet') {
     if (/\b(ipad|apple)\b/.test(w)) return 'tablet-apple'
     if (/\b(legion|redmagic|rog|gaming)\b/.test(w)) return 'tablet-gaming'
   }
-  return kindKey(i)
+  if (i.art === 'laptop' && /\b(predator|nitro|legion|rog|tuf|omen|alienware|gaming)\b/.test(w)) return 'laptop-gaming'
+  if (i.art === 'phone' && /\bnokia (105|106|110|130|150|220|225|3310)\b/.test(w)) return /\b(purple|violet)\b/.test(spec) ? 'phone-keypad-purple' : 'phone-keypad'
+  const kind = kindKey(i)
+  if (kind === 'geyser' && /\b(instant|[1-5] ?l(itre)?)\b/.test(`${w} ${(i.spec ?? '').toLowerCase()}`)) return 'geyser-instant'
+  return kind
 }

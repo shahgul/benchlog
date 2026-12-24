@@ -73,7 +73,7 @@ On the owner's PC `BENCHLOG_AGENT_TOKEN` is a user environment variable and `BEN
 
 ## The drawing ("sticker")
 
-Reuse the drawing for the same kind of thing: the keys are in [`app/src/kinds.ts`](../../../app/src/kinds.ts), and `box` is for anything else. A TV is `tv` (category `TV`), never `monitor`. Phones and tablets get a body by brand or name, so fill in `brand`.
+Reuse the drawing for the same kind of thing: the keys are in [`app/src/kinds.ts`](../../../app/src/kinds.ts). If only the make differs, the kind's generic drawing is a fine fallback. If no kind fits, do not leave it as `box`: follow "When something new appears" in the design skill. A TV is `tv` (category `TV`), never `monitor`. Phones and tablets get a body by brand or name, so fill in `brand`.
 
 To draw something new, or to change how anything looks or reads, use [`benchlog-design`](../benchlog-design/SKILL.md). It also has the rules for tag names and specs.
 

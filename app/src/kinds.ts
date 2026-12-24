@@ -7,6 +7,7 @@ export const GROUPS = [
   ['parts', 'PC parts'],
   ['cameras', 'Cameras and audio'],
   ['power', 'Power and cables'],
+  ['home', 'Home appliances'],
 ] as const
 
 export type Group = (typeof GROUPS)[number][0]
@@ -51,6 +52,21 @@ export const KINDS: Record<ArtKey, Kind> = {
   dpcable: kind('Display cable', 'power', 2, 'Cable'),
   charger: kind('Charger', 'power', 2, 'Charger'),
   powerbank: kind('Power bank', 'power', 2, 'Charger'),
+  watch: kind('Watch', 'computers', 2, 'Other'),
+  gamepad: kind('Controller', 'screens', 3, 'Other'),
+  battery: kind('Battery', 'power', 2, 'Charger'),
+  geyser: kind('Geyser', 'home', 2, 'Other'),
+  fan: kind('Fan', 'home', 2, 'Other'),
+  ac: kind('Air conditioner', 'home', 4, 'Other'),
+  fridge: kind('Fridge', 'home', 2, 'Other'),
+  washer: kind('Washing machine', 'home', 3, 'Other'),
+  purifier: kind('Air purifier', 'home', 2, 'Other'),
+  vacuum: kind('Vacuum cleaner', 'home', 3, 'Other'),
+  eggboiler: kind('Egg boiler', 'home', 2, 'Other'),
+  straightener: kind('Hair straightener', 'home', 3, 'Other'),
+  curler: kind('Hair curler', 'home', 3, 'Other'),
+  trimmer: kind('Trimmer', 'home', 2, 'Other'),
+  glucometer: kind('Glucometer', 'home', 2, 'Other'),
   box: kind('Something else', 'screens', 2, 'Other'),
 }
 

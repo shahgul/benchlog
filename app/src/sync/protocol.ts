@@ -7,7 +7,8 @@ export const STATUS_NAMES = ['owned', 'lent', 'given', 'sold', 'lost', 'binned']
 /** Keys of the drawings. A test keeps this equal to ART in art/stickers.ts. */
 export const ART_KEYS = [
   'laptop', 'phone', 'tablet', 'server', 'monitor', 'tv', 'webcam', 'keyboard', 'mouse', 'gpu', 'cpu', 'motherboard', 'cooler', 'ram', 'ssd',
-  'psu', 'hdd', 'camera', 'lens', 'headphones', 'mic', 'earbuds', 'speaker', 'ups', 'usbcable', 'dpcable', 'charger', 'powerbank', 'box',
+  'psu', 'hdd', 'camera', 'lens', 'headphones', 'mic', 'earbuds', 'speaker', 'ups', 'usbcable', 'dpcable', 'charger', 'powerbank', 'watch', 'gamepad', 'battery', 'geyser', 'fan', 'ac', 'fridge', 'washer', 'purifier', 'vacuum', 'eggboiler', 'straightener', 'curler', 'trimmer',
+  'glucometer', 'box',
 ] as const
 
 /** An attachment on the wire. The bytes travel separately, addressed by their SHA-256. */
