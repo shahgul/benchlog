@@ -73,6 +73,11 @@ export function Layout() {
     }
   }
 
+  const notice = sync.error
+    ? 'Sync has a problem. Open Sync and backup to see it.'
+    : !sync.state.signedOut && !sync.state.signedInOnce && 'Open Sync and backup to finish turning on sync.'
+  const needsSync = Boolean(notice)
+
   return (
     <>
       <a className="skip" href="#main">
@@ -133,6 +138,12 @@ export function Layout() {
               Ask <kbd aria-hidden="true">Ctrl K</kbd>
             </Tab>
           </nav>
+          <NavLink to="/backup" className={`lamp cloud${needsSync ? ' flag' : ''}`} aria-label={needsSync ? 'Sync and backup, needs attention' : 'Sync and backup'} title="Sync and backup" viewTransition>
+            <svg {...icon} strokeWidth="2">
+              <path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18z" />
+              <path d="M9.5 12.5L12 10l2.5 2.5M12 10v5.5" />
+            </svg>
+          </NavLink>
           <button type="button" className="lamp" aria-label="Dark mode" aria-pressed={dark} onClick={(e) => toggleLamp(e.currentTarget)}>
             <svg {...icon} strokeWidth="2">
               <path d="M12 2v5M4 15a8 8 0 0 1 16 0z" />
@@ -150,15 +161,7 @@ export function Layout() {
         <Outlet />
       </main>
       <footer className="wrap foot">
-        <Link to="/backup" viewTransition>
-          Sync and backup
-        </Link>
-        <span role="status">
-          {pathname !== '/backup' &&
-            (sync.error
-              ? 'Sync has a problem. Open Sync and backup to see it.'
-              : !sync.state.signedOut && !sync.state.signedInOnce && 'Open Sync and backup to finish turning on sync.')}
-        </span>
+        <span role="status">{pathname !== '/backup' && notice}</span>
       </footer>
     </>
   )

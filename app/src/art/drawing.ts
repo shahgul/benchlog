@@ -38,6 +38,13 @@ export function drawing(i: Named): DrawingKey {
   const w = words(i)
   // the colour the owner noted picks between bodies of one model
   const spec = (i.spec ?? '').toLowerCase()
+  if (i.art === 'usbcable' && /\b[234][ -]?in[ -]?1\b/.test(w)) return 'usbcable-multi'
+  if (i.art === 'lens') {
+    // two focal lengths make a zoom, one makes a prime
+    const form = /\d\s?-\s?\d+\s?mm/.test(w) ? 'zoom' : /\d\s?mm/.test(w) ? 'prime' : ''
+    const make = /\btamron\b/.test(w) ? '-tamron' : /\bsigma\b/.test(w) ? '-sigma' : ''
+    if (form) return `lens-${form}${make}` as DrawingKey
+  }
   if (i.art === 'earbuds') {
     if (/\b(airpods|apple)\b/.test(w)) return 'earbuds-apple'
     if (/\b(galaxy|samsung)\b/.test(w)) return 'earbuds-samsung'

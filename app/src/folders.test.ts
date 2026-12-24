@@ -15,10 +15,8 @@ describe('hangings', () => {
     expect(hangings([...items(1, 'usbcable'), ...items(1, 'dpcable')])).toMatchObject([{ folder: true, kind: 'usbcable' }])
   })
 
-  it('puts them in folders of, up to four to a folder, shared evenly', () => {
-    expect(hangings(items(3, 'lens'))).toMatchObject([{ folder: true, parts: 1 }])
-    expect(hangings(items(5, 'lens')).map((h) => h.items.length)).toEqual([3, 2])
-    expect(hangings(items(8, 'lens')).map((h) => h.items.length)).toEqual([4, 4])
+  it('keeps one folder for a kind, however many there are', () => {
+    expect(hangings(items(8, 'lens')).map((h) => h.items.length)).toEqual([8])
   })
 
   it('never folders the plain boxes', () => {
