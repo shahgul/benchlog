@@ -34,7 +34,8 @@
 
 @layer base {
   * { box-sizing: border-box; margin: 0 }
-  html { -webkit-text-size-adjust: 100% }
+  /* no blue flash under a finger: what is pressed answers by moving, as the folders do */
+  html { -webkit-text-size-adjust: 100%; -webkit-tap-highlight-color: transparent }
   body { background: var(--wall); color: var(--ink); font: 400 17px/1.55 var(--body); font-synthesis: none; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility }
   a { color: inherit }
   button, input, select, textarea { font: inherit; color: inherit }
@@ -45,6 +46,9 @@
   h1 { font-size: clamp(32px, 4.2vw, 56px); font-weight: 800 }
   h2 { font-size: 21px }
 }
+/* holding a finger on a thing or a control must not select its words */
+a.thing, .tabs a, button, summary { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+.tabs a:active, .lamp:active { scale: 0.92 }
 :focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; border-radius: 6px }
 h1:focus { outline: none }
 .num { font-variant-numeric: tabular-nums }
