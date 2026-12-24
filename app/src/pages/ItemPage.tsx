@@ -6,6 +6,7 @@ import ClickSpark, { type ClickSparkHandle } from '../components/bits/ClickSpark
 import { ItemRow } from '../components/ItemRow'
 import { Hung } from '../components/Sticker'
 import { day, money } from '../format'
+import { holding } from '../holding'
 import { usePageTitle } from '../hooks'
 import { KINDS } from '../kinds'
 import { useStore } from '../store'
@@ -70,7 +71,10 @@ function Details({ item }: { item: Item }) {
   const facts = [
     ['Specs', item.spec],
     ['Where', item.location],
-    ['Status', USES.find(([u]) => u === item.use)?.[1] ?? ''],
+    ['Status', holding(item)],
+    [item.status === 'owned' ? '' : 'On', item.status === 'owned' ? '' : day(item.statusDate)],
+    ['Sold for', item.status === 'sold' ? money(item.salePrice) : ''],
+    ['Use', USES.find(([u]) => u === item.use)?.[1] ?? ''],
     ['Bought', day(item.purchaseDate)],
     ['Price', money(item.price)],
     ['Store', item.store],

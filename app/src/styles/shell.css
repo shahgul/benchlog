@@ -47,6 +47,10 @@ main:focus { outline: none }
 .thing:active .live { transform: translate(-5px, -9px) rotate(-1.5deg) }
 .thing.off .live { opacity: 0; transform: translateY(-26px) }
 .thing.off .tag { visibility: hidden }
+/* lent out: the empty hook, only the painted outline and the tag */
+.thing.away .live { visibility: hidden }
+.gone summary { min-height: 44px; width: fit-content; cursor: pointer; font-weight: 700 }
+.gone .rows { margin-top: 12px }
 
 /* a folder of three or more of a kind, hung where a drawing would be */
 .hang li.pocket { grid-column: span 4; grid-row: span 2; display: flex; justify-content: center; align-items: flex-end; min-width: 0; padding: 40px 0 24px; transition: opacity 0.2s }

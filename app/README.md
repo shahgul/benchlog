@@ -37,11 +37,11 @@ The working copy lives in your browser (IndexedDB), so it works offline. Without
 
 ## Roadmap
 
-Agreed with the owner on 2026-12-24. Bencho is for everything they own, not only what plugs in. Nothing below is built yet.
+Agreed with the owner on 2026-12-24. Bencho is for everything they own, not only what plugs in. Ticked items are built.
 
 In order:
 
-- [ ] Item status: owned, lent, sold, given away, lost, binned, with date, person and sale price. A lent item shows as an empty hook
+- [x] Item status: owned, lent, sold, given away, lost, binned, with date, person and sale price. A lent item shows as an empty hook, and the board filters by who has a thing
 - [ ] Boards beyond electronics, one at a time: appliances, furniture, tools, bags and wearables, vehicles, documents. Needs kind, board and drawing separated, a status field (above) and a drawing for game controllers
 - [ ] Installable PWA with quick capture (photo, name, place; finish later), with compressed photos (files over 4 MB are refused today)
 - [ ] Dates that matter and reminders: warranty, AC service, filters, insurance, PUC, return window; a private calendar feed

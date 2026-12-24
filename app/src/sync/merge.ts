@@ -1,7 +1,7 @@
 // Pure merge and diff rules for sync. Nothing here touches the network, IndexedDB or React.
 import { normalizeItem } from '../item'
 import type { Attachment, Data, Item } from '../types'
-import type { ItemFields, Op, WireAttachment, WireItem } from './protocol'
+import { ADDED_FIELDS, type ItemFields, type Op, type WireAttachment, type WireItem } from './protocol'
 
 export interface BaseRecord {
   rev: number
@@ -55,6 +55,10 @@ export function toFields(i: Item, hashes: Hashes): ItemFields {
     store: i.store,
     warrantyMonths: Math.min(1200, Math.max(0, Math.round(i.warrantyMonths))),
     location: i.location,
+    status: i.status,
+    person: i.person,
+    statusDate: isDay(i.statusDate) ? i.statusDate : '',
+    salePrice: i.salePrice !== null && i.salePrice >= 0 ? i.salePrice : null,
     notes: i.notes,
     // A file that has not been hashed yet is new, so it must compare as different.
     attachments: i.attachments.map((a) => wireAttachment({ ...a, ...(hashes.get(a.data) ?? { hash: '', size: -1 }) })),
@@ -63,6 +67,9 @@ export function toFields(i: Item, hashes: Hashes): ItemFields {
 }
 
 type Key = keyof ItemFields
+
+/** A base saved before a field existed means its default, not a change to push. */
+const seen = (fields: ItemFields) => ({ ...ADDED_FIELDS, ...fields })
 
 function changedKeys(from: ItemFields, to: ItemFields): Key[] {
   return (Object.keys(to) as Key[]).filter((k) => JSON.stringify(from[k]) !== JSON.stringify(to[k]))
@@ -77,7 +84,7 @@ export function planOps(data: Data, state: SyncState, hashes: Hashes): Op[] {
       ops.push({ op: 'put', id: item.id, tag: item.tag, fields })
       continue
     }
-    const changed = changedKeys(base.fields, fields)
+    const changed = changedKeys(seen(base.fields), fields)
     if (changed.length) ops.push({ op: 'put', id: item.id, fields: Object.fromEntries(changed.map((k) => [k, fields[k]])) })
   }
   // Only explicit removals become deletes. An item that is merely missing does not.
@@ -125,7 +132,7 @@ export function applyServer(data: Data, state: SyncState, records: WireItem[], {
     const local = items.get(id)
     if (local) delete deletions[id]
     // What the server is known to have had from us. Local differences from it are not pushed yet.
-    const known = sent?.get(id) ?? base[id]?.fields
+    const known = sent?.get(id) ?? (base[id] && seen(base[id].fields))
 
     if (record.deleted) {
       delete deletions[id]

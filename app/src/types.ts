@@ -42,6 +42,17 @@ export const USES = [
 
 export type Use = (typeof USES)[number][0]
 
+export const STATUSES = [
+  ['owned', 'Owned'],
+  ['lent', 'Lent out'],
+  ['given', 'Given away'],
+  ['sold', 'Sold'],
+  ['lost', 'Lost'],
+  ['binned', 'Binned'],
+] as const
+
+export type Status = (typeof STATUSES)[number][0]
+
 export interface Attachment {
   id: string
   name: string
@@ -68,6 +79,12 @@ export interface Item {
   store: string
   warrantyMonths: number
   location: string
+  status: Status
+  /** Who has it, or who it went to. '' is the owner. */
+  person: string
+  /** When it was lent or left: yyyy-mm-dd or ''. */
+  statusDate: string
+  salePrice: number | null
   notes: string
   attachments: Attachment[]
   createdAt: number

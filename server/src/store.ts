@@ -4,6 +4,7 @@ import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { isDeepStrictEqual } from 'node:util'
+import { ADDED_FIELDS } from '../../app/src/sync/protocol.ts'
 import type { AgentCreate, AgentItem, ChangesResponse, ItemFields, Op, PushResponse, WireItem } from '../../app/src/sync/protocol.ts'
 import { bad } from './errors.ts'
 import { FIELD_NAMES } from './validate.ts'
@@ -19,17 +20,19 @@ interface Row {
   fields: string
 }
 
+const read = (row: Row): ItemFields => ({ ...ADDED_FIELDS, ...(JSON.parse(row.fields) as ItemFields) })
+
 const toWire = (row: Row): WireItem => ({
   id: row.id,
   tag: row.tag,
   rev: row.rev,
   deleted: row.deleted === 1,
-  fields: JSON.parse(row.fields) as ItemFields,
+  fields: read(row),
 })
 
 const toAgentItem = ({ id, tag, fields }: WireItem): AgentItem => {
-  const { name, spec, category, brand, model, serial, location } = fields
-  return { id, tag, name, spec, category, brand, model, serial, location }
+  const { name, spec, category, brand, model, serial, location, status, person } = fields
+  return { id, tag, name, spec, category, brand, model, serial, location, status, person }
 }
 
 const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase()
@@ -107,11 +110,11 @@ export function openStore(dataDir: string, now: () => number) {
       return
     }
     if (!row) {
-      if (FIELD_NAMES.some((name) => !Object.hasOwn(op.fields, name))) throw bad('A put that creates an item must include every field.')
-      create(actor, op.id, op.tag, op.fields as ItemFields)
+      if (FIELD_NAMES.some((name) => !(name in ADDED_FIELDS) && !Object.hasOwn(op.fields, name))) throw bad('A put that creates an item must include every field.')
+      create(actor, op.id, op.tag, { ...ADDED_FIELDS, ...op.fields } as ItemFields)
       return
     }
-    const before = JSON.parse(row.fields) as ItemFields
+    const before = read(row)
     const after = { ...before, ...op.fields }
     if (!row.deleted && isDeepStrictEqual(before, after)) return
     update.run(change(actor, row.deleted ? 'revive' : 'update', op.id), 0, JSON.stringify(after), op.id)
@@ -137,7 +140,7 @@ export function openStore(dataDir: string, now: () => number) {
     search(query: string): AgentItem[] {
       const needle = query.trim().toLowerCase()
       return rows(live.all())
-        .filter(({ fields: f }) => [f.name, f.spec, f.brand, f.model, f.serial, f.location].some((v) => v.toLowerCase().includes(needle)))
+        .filter(({ fields: f }) => [f.name, f.spec, f.brand, f.model, f.serial, f.location, f.person].some((v) => v.toLowerCase().includes(needle)))
         .slice(0, 50)
         .map(toAgentItem)
     },
@@ -146,6 +149,7 @@ export function openStore(dataDir: string, now: () => number) {
     agentAdd({ allowDuplicate, ...given }: AgentCreate): { created: AgentItem } | { matches: AgentItem[] } {
       return transaction(() => {
         const fields: ItemFields = {
+          ...ADDED_FIELDS,
           use: 'use',
           brand: '',
           model: '',

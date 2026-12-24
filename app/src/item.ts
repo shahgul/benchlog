@@ -1,6 +1,6 @@
 import { isArtKey } from './art/stickers'
 import { ART_FOR_CATEGORY } from './kinds'
-import { CATEGORIES, USES, type Attachment, type Category, type Data, type Item, type Use } from './types'
+import { CATEGORIES, STATUSES, USES, type Attachment, type Category, type Data, type Item, type Status, type Use } from './types'
 
 const isObject = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v)
 const text = (v: unknown) => (typeof v === 'string' ? v : '')
@@ -32,6 +32,10 @@ export function normalizeItem(raw: unknown): Item {
     store: text(raw.store),
     warrantyMonths: count(raw.warrantyMonths, 0),
     location: text(raw.location),
+    status: STATUSES.some(([s]) => s === raw.status) ? (raw.status as Status) : 'owned',
+    person: text(raw.person),
+    statusDate: text(raw.statusDate),
+    salePrice: typeof raw.salePrice === 'number' && Number.isFinite(raw.salePrice) ? raw.salePrice : null,
     notes: text(raw.notes),
     attachments: Array.isArray(raw.attachments) ? raw.attachments.filter(isAttachment) : [],
     createdAt: count(raw.createdAt, 0),

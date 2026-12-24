@@ -30,6 +30,7 @@ Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run
 - `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file). Nothing is written if the saved list cannot be read.
 - `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `auto.ts` (turning on and checking for changes), `SyncPanel.tsx`. IndexedDB stays the working copy.
 - `src/search.ts`: the deterministic answers behind Ask
+- `src/holding.ts`: item status and who has a thing. Lent is still the owner's; given, sold, lost and binned are gone from the boards. A field added to stored items goes in `ADDED_FIELDS` (`sync/protocol.ts`) so old data and open browsers keep working.
 - `src/styles/`: `base.css` (tokens, boards, tags, long tags), then one file per area
 - `src/components/ui/`: `Select`, `DateField`, `Stepper` (shadcn / 21st.dev patterns in the tool-board look). `src/components/bits/`: React Bits sources (`CountUp`, `ClickSpark`, `Folder`)
 - `src/transition.ts`: the shared name that lets a drawing travel between pages

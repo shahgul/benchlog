@@ -1,5 +1,5 @@
 // Checks every input against the wire contract. Anything unexpected is a 400.
-import { ART_KEYS, CATEGORY_NAMES, MAX_BLOB_BYTES, MAX_OPS, USE_NAMES } from '../../app/src/sync/protocol.ts'
+import { ART_KEYS, CATEGORY_NAMES, MAX_BLOB_BYTES, MAX_OPS, STATUS_NAMES, USE_NAMES } from '../../app/src/sync/protocol.ts'
 import type { AgentCreate, ItemFields, Op, WireAttachment } from '../../app/src/sync/protocol.ts'
 import { bad } from './errors.ts'
 
@@ -91,6 +91,10 @@ const FIELDS: { [K in keyof ItemFields]: Check<ItemFields[K]> } = {
   store: text(500),
   warrantyMonths: integer(0, 1200),
   location: text(500),
+  status: oneOf(STATUS_NAMES),
+  person: text(500),
+  statusDate: date,
+  salePrice: price,
   notes: text(20_000),
   attachments,
   createdAt: integer(0, 8_640_000_000_000_000),

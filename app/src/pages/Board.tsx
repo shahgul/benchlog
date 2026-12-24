@@ -11,12 +11,16 @@ import { sampleItems } from '../sample'
 import { useStore } from '../store'
 import { KindFolder } from '../components/KindFolder'
 import { hangings } from '../folders'
+import { holding, isGone, people, samePerson } from '../holding'
+import { ItemRow } from '../components/ItemRow'
 import { USES, type Item, type Use } from '../types'
 
 type Filter = Use | 'all'
 
 // Kept while the app is open, so coming back from an item shows the same board.
 let lastFilter: Filter = 'all'
+// null shows everyone's, '' only what you have yourself
+let lastWho: string | null = null
 // the drawings drop onto their pegs once, when the app is first opened
 let arrived = false
 
@@ -29,6 +33,10 @@ export default function Board() {
   usePageTitle('The board')
   const { data, ready, error, addMany } = useStore()
   const [filter, setFilter] = useState<Filter>(lastFilter)
+  const [who, setWho] = useState(lastWho)
+  useEffect(() => {
+    lastWho = who
+  }, [who])
 
   const [arrive] = useState(() => !arrived)
   const shown = ready && data.items.length > 0
@@ -37,9 +45,11 @@ export default function Board() {
   }, [shown])
 
   if (!ready) return null
-  const items = [...data.items].sort((a, b) => a.tag - b.tag)
+  const all = [...data.items].sort((a, b) => a.tag - b.tag)
+  const items = all.filter((i) => !isGone(i))
+  const gone = all.filter(isGone)
 
-  if (!items.length) {
+  if (!all.length) {
     // An unreadable list is not an empty one. The layout says what went wrong.
     if (error) return null
     return (
@@ -64,7 +74,10 @@ export default function Board() {
   }
 
   const newest = items.filter((i) => i.purchaseDate).sort((a, b) => b.purchaseDate.localeCompare(a.purchaseDate) || b.tag - a.tag)[0]
-  const shows = (i: Item) => filter === 'all' || i.use === filter
+  const holders = people(items)
+  // a name can leave the list, when its last thing comes back
+  const picked = who && !holders.some((p) => samePerson(p, who)) ? null : who
+  const shows = (i: Item) => (filter === 'all' || i.use === filter) && (picked === null || samePerson(i.person, picked))
   const left = items.filter(shows).length
 
   function pick(f: Filter) {
@@ -94,8 +107,18 @@ export default function Board() {
           </button>
         ))}
       </div>
+      {holders.length > 0 && (
+        <div className="pick" role="group" aria-label="Show by who has it">
+          {[null, '', ...holders].map((name) => (
+            <button key={name ?? '*'} type="button" aria-pressed={picked === name} onClick={() => setWho(name)}>
+              {picked === name && <motion.span layoutId="holder" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+              {name === null ? 'Anyone' : name || 'With me'} <span className="num">{name === null ? items.length : items.filter((i) => samePerson(i.person, name)).length}</span>
+            </button>
+          ))}
+        </div>
+      )}
       <p className="said" aria-live="polite">
-        {filter === 'all' ? 'Pick one to take everything else off the board.' : `${left} on the board. The outlines show where the rest hang.`}
+        {filter === 'all' && picked === null ? 'Pick one to take everything else off the board.' : `${left} on the board. The outlines show where the rest hang.`}
       </p>
       <div className={`boards${arrive ? ' arrive' : ''}`}>
         {GROUPS.map(([group, title]) => {
@@ -116,12 +139,14 @@ export default function Board() {
                   if (h.folder) {
                     // a filtered board keeps only the matching papers in the folder
                     const kept = h.items.filter(shows)
-                    return <KindFolder key={`${h.kind}-${h.part}-${filter}`} hanging={kept.length ? { ...h, items: kept } : h} off={!kept.length} />
+                    return <KindFolder key={`${h.kind}-${h.part}-${filter}-${picked}`} hanging={kept.length ? { ...h, items: kept } : h} off={!kept.length} />
                   }
                   return (
                     <li key={i.id}>
-                      <Link className={`thing w${KINDS[h.kind].span}${shows(i) ? '' : ' off'}`} to={`/items/${i.id}`} inert={!shows(i)} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
-                        <span className="sr">{KINDS[h.kind].label}: </span>
+                      <Link className={`thing w${KINDS[h.kind].span}${shows(i) ? '' : ' off'}${i.status === 'lent' ? ' away' : ''}`} to={`/items/${i.id}`} inert={!shows(i)} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
+                        <span className="sr">
+                          {KINDS[h.kind].label}{i.status === 'lent' && `, ${holding(i)}`}:{' '}
+                        </span>
                         <Hung art={drawing(i)} id={i.id} />
                         <Tag item={i} />
                       </Link>
@@ -133,6 +158,20 @@ export default function Board() {
           )
         })}
       </div>
+      {gone.length > 0 && (
+        <details className="sec gone">
+          <summary>
+            No longer with you <span className="num">{gone.length}</span>
+          </summary>
+          <ul className="rows">
+            {gone.map((i) => (
+              <ItemRow key={i.id} item={i}>
+                {[i.spec, holding(i), day(i.statusDate)].filter(Boolean).join(' · ')}
+              </ItemRow>
+            ))}
+          </ul>
+        </details>
+      )}
     </>
   )
 }
