@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { artSize } from '../art/stickers'
 import { Hung, Sticker, Tag } from '../components/Sticker'
+import { holding, isGone } from '../holding'
 import { usePageTitle } from '../hooks'
 import { KINDS } from '../kinds'
 import { useStore } from '../store'
@@ -24,7 +25,9 @@ interface Place {
 function placesOf(items: Item[]): Place[] {
   const map = new Map<string, Place>()
   for (const item of [...items].sort((a, b) => a.tag - b.tag)) {
-    const name = item.location.trim().replace(/\s+/g, ' ')
+    // a lent thing is not on its shelf, and one with someone else may have no shelf of yours
+    const at = item.status === 'lent' ? holding(item) : item.location.trim() || holding(item)
+    const name = at.replace(/\s+/g, ' ')
     const key = name.toLowerCase()
     const place = map.get(key) ?? { key, name: name || UNFILED, items: [] }
     place.items.push(item)
@@ -60,7 +63,7 @@ export default function Places() {
     )
   }
 
-  const places = placesOf(data.items)
+  const places = placesOf(data.items.filter((i) => !isGone(i)))
 
   return (
     <>

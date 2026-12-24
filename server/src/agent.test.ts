@@ -20,7 +20,7 @@ it('creates an item with defaults', async () => {
   assert.equal(reply.statusCode, 201)
   const made = reply.json()
   assert.match(made.id, /^[0-9a-f-]{36}$/)
-  assert.deepEqual(made, { id: made.id, tag: 1, name: 'Camera', spec: '24 MP', category: 'Camera', brand: '', model: '', serial: '', location: '' })
+  assert.deepEqual(made, { id: made.id, tag: 1, name: 'Camera', spec: '24 MP', category: 'Camera', brand: '', model: '', serial: '', location: '', status: 'owned', person: '' })
   const [item] = (await changes(0)).items
   assert.deepEqual(item.fields, {
     ...camera,
@@ -36,6 +36,10 @@ it('creates an item with defaults', async () => {
     location: '',
     notes: '',
     attachments: [],
+    status: 'owned',
+    person: '',
+    statusDate: '',
+    salePrice: null,
     createdAt: clock.time,
   })
 })

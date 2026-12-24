@@ -2,6 +2,7 @@ import { kindKey } from './art/drawing'
 // Deterministic answers about the owner's things. Pure: items and today in, data out.
 import type { ArtKey } from './art/stickers'
 import { day, money } from './format'
+import { holding, isGone } from './holding'
 import { GROUPS, KINDS } from './kinds'
 import type { Item } from './types'
 import { SOON_DAYS, warrantyOf } from './warranty'
@@ -107,6 +108,7 @@ function match(items: Item[], keys: string[]) {
         [item.spec, 6],
         [`${item.model} ${item.serial}`, 5],
         [`${k.group} ${GROUPS.find(([g]) => g === k.group)![1]}`, 3],
+        [item.person, 5],
         [`${item.store} ${item.location}`, 2],
       ] as const
     ).map(([text, weight]) => [split(text).map(stem), weight] as const)
@@ -139,12 +141,12 @@ const list = (title: string, items: Item[], view: 'paid' | 'cover' = 'paid', not
 const nothing = (title: string, text = ''): Answer => ({ kind: 'none', title, text })
 
 function warrantyList(q: string, words: string[], items: Item[], today: Date): Answer | null {
-  const all = items.map((item) => ({ item, w: warrantyOf(item, today) }))
+  const all = items.filter((i) => !isGone(i)).map((item) => ({ item, w: warrantyOf(item, today) }))
   const dated = all.filter((x) => x.w.status !== 'none')
   const live = dated.filter((x) => x.w.daysLeft >= 0).sort((a, b) => a.w.daysLeft - b.w.daysLeft).map((x) => x.item)
   const soon = dated.filter((x) => x.w.status === 'soon').sort((a, b) => a.w.daysLeft - b.w.daysLeft).map((x) => x.item)
   const dead = dated.filter((x) => x.w.status === 'expired').sort((a, b) => b.w.daysLeft - a.w.daysLeft).map((x) => x.item)
-  const bare = items.filter((i) => !i.warrantyMonths)
+  const bare = all.map((x) => x.item).filter((i) => !i.warrantyMonths)
   const undated = all.filter((x) => x.item.warrantyMonths && x.w.status === 'none').length
   const note = undated
     ? `${count(undated, 'more thing has', 'more things have')} a warranty but no purchase date, so the end date is unknown.`
@@ -180,12 +182,14 @@ const bought = (i: Item) => {
 
 function say(i: Item, intent: Intent, words: string[], today: Date): [string, string] {
   const when = boughtOn(i)
-  const kept = i.location ? `${i.location}.` : 'Where it is kept is not recorded.'
+  const who = holding(i)
+  // once someone else has it, the old shelf is not where it is
+  const kept = who ? `${who}.` : i.location ? `${i.location}.` : 'Where it is kept is not recorded.'
   switch (intent) {
     case 'about':
       return [i.spec ? `${i.spec}.` : `${i.name}.`, `${i.spec ? `${i.name}. ` : ''}${kept} ${bought(i)}`]
     case 'where':
-      return [kept, i.location ? `That is where the ${i.name} is kept.` : i.name]
+      return [kept, !who && i.location ? `That is where the ${i.name} is kept.` : i.name]
     case 'price': {
       const paid = `${i.store ? `Paid at ${i.store}` : 'Store not recorded'}${when ? `${i.store ? ' on' : '. Bought'} ${day(when)}` : '. Purchase date not recorded'}.`
       const total = i.price != null && i.quantity > 1 ? ` ${i.quantity} of these, ${money(spend([i]).total)} in all.` : ''

@@ -2,7 +2,7 @@ import { drawing, kindKey } from '../art/drawing'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { isArtKey } from '../art/stickers'
 import { KINDS } from '../kinds'
-import { USES, type Attachment, type Draft, type Item, type Use } from '../types'
+import { STATUSES, USES, type Attachment, type Draft, type Item, type Status, type Use } from '../types'
 import { Hung, Sticker, Tag } from './Sticker'
 import { DateField } from './ui/DateField'
 import { Select } from './ui/Select'
@@ -31,6 +31,10 @@ export const blankDraft = (): Draft => ({
   store: '',
   warrantyMonths: 0,
   location: '',
+  status: 'owned',
+  person: '',
+  statusDate: '',
+  salePrice: null,
   notes: '',
   attachments: [],
 })
@@ -49,6 +53,7 @@ const PROBLEMS: Record<string, string> = {
   spec: 'Add the main spec, such as 4 TB NVMe. It goes on the tag.',
   quantity: 'Quantity must be a whole number, 1 or more.',
   price: 'Price must be a number, 0 or more.',
+  salePrice: 'The sale price must be a number, 0 or more.',
   warrantyMonths: 'Warranty must be a whole number of months, or 0 for none.',
 }
 
@@ -115,7 +120,11 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
       return
     }
     const again = ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null)?.value === 'again'
-    onSave({ ...d, name: d.name.trim(), spec: d.spec.trim(), quantity: Math.max(1, d.quantity || 1) }, again)
+    // what no longer applies to the chosen status is not kept
+    const person = d.status === 'lost' || d.status === 'binned' ? '' : d.person.trim()
+    const statusDate = d.status === 'owned' ? '' : d.statusDate
+    const salePrice = d.status === 'sold' ? d.salePrice : null
+    onSave({ ...d, name: d.name.trim(), spec: d.spec.trim(), quantity: Math.max(1, d.quantity || 1), person, statusDate, salePrice }, again)
   }
 
   const preview = { name: d.name.trim() || 'Name', spec: d.spec.trim() || (initial ? '' : 'Main spec') }
@@ -146,6 +155,28 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
             Where it is
             <input autoComplete="off" value={d.location} onChange={(e) => up('location', e.target.value)} placeholder="Parts drawer 1" />
           </label>
+          <div className="field">
+            <span id="f-status">Status</span>
+            <Select labelledBy="f-status" value={d.status} onChange={(v) => up('status', v as Status)} options={STATUSES.map(([value, label]) => ({ value, label }))} />
+          </div>
+          {d.status !== 'lost' && d.status !== 'binned' && (
+            <label className="field">
+              {d.status === 'owned' || d.status === 'lent' ? 'Who has it' : 'Who it went to'}
+              <input autoComplete="off" value={d.person} onChange={(e) => up('person', e.target.value)} placeholder={d.status === 'owned' ? 'Leave empty if you do' : 'Name'} />
+            </label>
+          )}
+          {d.status !== 'owned' && (
+            <div className="field">
+              <span id="f-since">On what date</span>
+              <DateField labelledBy="f-since" value={d.statusDate} onChange={(v) => up('statusDate', v)} />
+            </div>
+          )}
+          {d.status === 'sold' && (
+            <label className="field">
+              Sold for, in ₹
+              <input name="salePrice" type="number" min={0} step="any" inputMode="decimal" value={d.salePrice ?? ''} onChange={(e) => up('salePrice', e.target.value === '' ? null : Number(e.target.value))} {...flag('salePrice')} />
+            </label>
+          )}
           <div className="field">
             <span id="f-use">How you use it</span>
             <Select labelledBy="f-use" value={d.use} onChange={(v) => up('use', v as Use)} options={USES.map(([value, label]) => ({ value, label }))} />

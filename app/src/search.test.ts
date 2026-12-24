@@ -11,7 +11,7 @@ const make = (over: Partial<Item>): Item => {
   return {
     id: over.name ?? String(tag), tag, name: 'Thing', spec: '', art: 'box', use: 'use', category: 'Other',
     brand: '', model: '', serial: '', quantity: 1, purchaseDate: '', price: null, store: '',
-    warrantyMonths: 0, location: '', notes: '', attachments: [], createdAt: tag, ...over,
+    warrantyMonths: 0, location: '', status: 'owned', person: '', statusDate: '', salePrice: null, notes: '', attachments: [], createdAt: tag, ...over,
   }
 }
 
@@ -187,5 +187,23 @@ describe('recent purchases', () => {
   it('adds price times quantity in paise and counts unknown prices', () => {
     const list = [make({ price: 0.1 }), make({ price: 0.2 }), make({ price: 19.99, quantity: 3 }), make({})]
     expect(spend(list)).toEqual({ total: 60.27, known: 3, unknown: 1 })
+  })
+})
+
+describe('who has a thing', () => {
+  const watch = make({ name: 'Pulse Watch', spec: '40 mm', person: 'Wife', warrantyMonths: 12, purchaseDate: '2026-08-01' })
+  const phone = make({ name: 'Old Slab', art: 'phone', status: 'sold', person: 'Sam', location: 'Desk', warrantyMonths: 36, purchaseDate: '2025-01-01' })
+
+  it('answers where with the person', () => {
+    expect(one(ask('where is my pulse watch', [watch]))).toMatchObject({ headline: 'With Wife.' })
+  })
+  it('says a sold thing is gone, not where it used to be kept', () => {
+    expect(one(ask('where is my old slab', [phone]))).toMatchObject({ headline: 'Sold to Sam.' })
+  })
+  it('lists what a person has', () => {
+    expect(ask('what does wife have', [watch, lens])).toMatchObject({ kind: 'one', item: { name: 'Pulse Watch' } })
+  })
+  it('does not count a sold thing as covered', () => {
+    expect(ask('what is under warranty', [watch, phone])).toMatchObject({ kind: 'list', items: [{ name: 'Pulse Watch' }] })
   })
 })

@@ -41,6 +41,10 @@ Check which variables are set, without printing either value.
 | price | number or null | Rupees. `null` if unknown. Not shown on tags. |
 | store, location, notes | string | `""` if unknown. |
 | use | `use`, `carry`, `store`, `build` | In use, carried, stored, or waiting for a build. |
+| status | `owned`, `lent`, `given`, `sold`, `lost`, `binned` | Default `owned`. `lent` is still the owner's; the last four have left. |
+| person | string | Who has it or who it went to, the same short name each time (`Wife`, `Father`). `""` for the owner. |
+| statusDate | `yyyy-mm-dd` or `""` | When it was lent or left. Only from the owner. |
+| salePrice | number or null | Rupees, only for `sold`. |
 | warrantyMonths | number | 0 if unknown. A minor detail: never put it on a tag or ask for it first. |
 | attachments | array | `[]`. Invoices are data URLs, 4 MB each at most. |
 | art | string | Key of a drawing, see below. |

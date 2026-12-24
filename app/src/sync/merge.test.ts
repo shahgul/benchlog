@@ -122,3 +122,18 @@ describe('resetForServer', () => {
     expect(resetForServer(state, 's2')).toMatchObject({ serverId: 's2', seq: 0, base: {}, deletions: {} })
   })
 })
+
+describe('a base saved before item status', () => {
+  const old = () => {
+    const state = synced(a)
+    const { status: _s, person: _p, statusDate: _d, salePrice: _v, ...fieldsBefore } = state.base.a.fields
+    return { ...state, base: { a: { ...state.base.a, fields: fieldsBefore as ItemFields } } }
+  }
+  it('pushes nothing for an untouched item, so defaults cannot overwrite another browser', () => {
+    expect(planOps(data(a), old(), hashes)).toEqual([])
+  })
+  it('takes a status set in another browser', () => {
+    const out = apply(data(a), old(), [wire({ ...a, status: 'lent', person: 'Sam' }, 2)])
+    expect(out.data.items[0]).toMatchObject({ status: 'lent', person: 'Sam' })
+  })
+})

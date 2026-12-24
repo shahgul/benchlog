@@ -44,7 +44,7 @@ export function download(name: string, text: string, mime: string) {
 }
 
 export function toCsv(items: Item[]): string {
-  const cols = ['tag', 'name', 'spec', 'use', 'category', 'brand', 'model', 'serial', 'quantity', 'purchaseDate', 'price', 'store', 'warrantyMonths', 'warrantyEnds', 'location', 'notes'] as const
+  const cols = ['tag', 'name', 'spec', 'use', 'category', 'brand', 'model', 'serial', 'quantity', 'purchaseDate', 'price', 'store', 'warrantyMonths', 'warrantyEnds', 'location', 'status', 'person', 'statusDate', 'salePrice', 'notes'] as const
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`
   const rows = items.map((i) => {
     const w = warrantyOf(i)

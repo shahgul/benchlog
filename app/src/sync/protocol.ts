@@ -3,6 +3,7 @@
 
 export const CATEGORY_NAMES = ['Laptop', 'Tablet', 'Phone', 'Monitor', 'TV', 'Camera', 'Audio', 'Storage', 'Charger', 'Cable', 'PC part', 'Other'] as const
 export const USE_NAMES = ['use', 'carry', 'store', 'build'] as const
+export const STATUS_NAMES = ['owned', 'lent', 'given', 'sold', 'lost', 'binned'] as const
 /** Keys of the drawings. A test keeps this equal to ART in art/stickers.ts. */
 export const ART_KEYS = [
   'laptop', 'phone', 'tablet', 'server', 'monitor', 'tv', 'webcam', 'keyboard', 'mouse', 'gpu', 'cpu', 'motherboard', 'cooler', 'ram', 'ssd',
@@ -35,10 +36,19 @@ export interface ItemFields {
   store: string
   warrantyMonths: number
   location: string
+  status: (typeof STATUS_NAMES)[number]
+  /** Who has it, or who it went to. '' is the owner. */
+  person: string
+  /** When it was lent, given, sold, lost or binned: yyyy-mm-dd or ''. */
+  statusDate: string
+  salePrice: number | null
   notes: string
   attachments: WireAttachment[]
   createdAt: number
 }
+
+/** Fields added after items were first stored. Data without them means these. */
+export const ADDED_FIELDS = { status: 'owned', person: '', statusDate: '', salePrice: null } satisfies Partial<ItemFields>
 
 export interface WireItem {
   id: string
@@ -96,7 +106,7 @@ export interface ChangesResponse {
 export const MAX_BLOB_BYTES = 4 * 1024 * 1024
 export const MAX_OPS = 200
 
-export type AgentItem = Pick<ItemFields, 'name' | 'spec' | 'category' | 'brand' | 'model' | 'serial' | 'location'> & { id: string; tag: number }
+export type AgentItem = Pick<ItemFields, 'name' | 'spec' | 'category' | 'brand' | 'model' | 'serial' | 'location' | 'status' | 'person'> & { id: string; tag: number }
 
 export type AgentCreate = Partial<Omit<ItemFields, 'attachments' | 'createdAt'>> & {
   name: string
