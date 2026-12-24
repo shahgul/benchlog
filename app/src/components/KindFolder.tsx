@@ -1,11 +1,11 @@
-import { useState, type CSSProperties } from 'react'
+import { useState, useSyncExternalStore, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { drawing } from '../art/drawing'
 import { artMarkup, artSize, type DrawingKey } from '../art/stickers'
 import { plural, type Hanging } from '../folders'
 import { KINDS, type Group } from '../kinds'
 import Folder from './bits/Folder'
-import { Sticker } from './Sticker'
+import { Sticker, Tag } from './Sticker'
 
 /** The board's peg shade, as hex: the folder mixes its own shades from it. */
 const PAINT: Record<Group, string> = { computers: '#d9a62f', screens: '#6f9fb4', parts: '#67996f', cameras: '#d07c62', power: '#9a84b4', home: '#c97d94' }
@@ -51,9 +51,17 @@ function front(arts: DrawingKey[]) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
+/** Phones keep the folder small, so that four open papers fit the screen. */
+const roomy = window.matchMedia('(min-width: 760px)')
+const onResize = (changed: () => void) => {
+  roomy.addEventListener('change', changed)
+  return () => roomy.removeEventListener('change', changed)
+}
+
 export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const wide = useSyncExternalStore(onResize, () => roomy.matches)
   const { kind, items, part, parts } = hanging
   const title = `${plural(kind, KINDS[kind].label)}${parts > 1 ? ` ${part}` : ''}`
   return (
@@ -64,7 +72,7 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
         paperColor="#fffdf8"
         variant="matte"
         theme="light"
-        size={0.74}
+        size={wide ? 0.95 : 0.74}
         tabPosition="left"
         draggable={false}
         zoomOnClick={false}
@@ -81,6 +89,7 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
           </span>
         ))}
       </Folder>
+      <Tag item={{ name: title, spec: `${items.length} ${items.length === 1 ? 'item' : 'items'}` }} />
     </li>
   )
 }
