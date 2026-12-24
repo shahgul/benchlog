@@ -16,11 +16,18 @@ const SPOTS: [number, number, number, number, number][] = [
   [124, 50, 56, 58, 14],
   [83, 46, 64, 70, -3],
 ]
+/** Wide drawings, such as lenses, would bunch up in a row, so they sit two above one. */
+const WIDE_SPOTS: typeof SPOTS = [
+  [44, 29, 68, 40, -13],
+  [122, 31, 68, 40, 12],
+  [82, 63, 76, 44, -3],
+]
 const spark = (x: number, y: number, r: number) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0-6Q1-1 6 0Q1 1 0 6Q-1 1-6 0Q-1-1 0-6z" fill="#fffdf8" stroke="#29233a" stroke-width="1.2" stroke-linejoin="round"/>`
 
 /** The folder's front as one CSS image: its own drawings, stuck on like die-cut stickers. */
 function front(arts: DrawingKey[]) {
-  const spots = SPOTS.slice(-arts.length)
+  const [first, second] = artSize(arts[0])
+  const spots = (first > second ? WIDE_SPOTS : SPOTS).slice(-arts.length)
   const stickers = arts.map((art, n) => {
     const [x, y, boxW, boxH, tilt] = spots[n]
     const [w, h] = artSize(art)
