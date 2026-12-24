@@ -64,6 +64,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Two or more of a kind (three for laptops, tablets and screens) hang as one folder (React Bits `Folder`, `components/bits/`), up to four papers each (`folders.ts`).
 - TVs and monitors are different kinds with different drawings. Phones and tablets differ by make (`art/drawing.ts`, never stored).
 - Tags fit their text; they do not stretch to their neighbours.
+- The owner mostly uses a phone. There the board is three across with drawings at one height, and a folder opens as a bottom sheet (`FolderSheet.tsx`); wide screens fan the papers out.
 
 ## Gotchas already hit
 

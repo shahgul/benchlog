@@ -1,4 +1,5 @@
 import { useState, useSyncExternalStore, type CSSProperties } from 'react'
+import { FolderSheet } from './FolderSheet'
 import { useNavigate } from 'react-router-dom'
 import { drawing } from '../art/drawing'
 import { artMarkup, artSize, type DrawingKey } from '../art/stickers'
@@ -51,7 +52,7 @@ function front(arts: DrawingKey[]) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
-/** Phones keep the folder small, so that four open papers fit the screen. */
+/** A phone has no room to fan papers out: the folder is small there and opens as a sheet. */
 const roomy = window.matchMedia('(min-width: 760px)')
 const onResize = (changed: () => void) => {
   roomy.addEventListener('change', changed)
@@ -65,18 +66,19 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
   const { kind, items, part, parts } = hanging
   const title = `${plural(kind, KINDS[kind].label)}${parts > 1 ? ` ${part}` : ''}`
   return (
-    <li className={`pocket${off ? ' off' : ''}${open ? ' open' : ''}`} inert={off}>
+    <li className={`pocket${off ? ' off' : ''}${open && wide ? ' open' : ''}`} inert={off}>
       <Folder
         label={`${title} · ${items.length}`}
         color={PAINT[KINDS[kind].group]}
         paperColor="#fffdf8"
         variant="matte"
         theme="light"
-        size={wide ? 0.95 : 0.74}
+        size={wide ? 0.88 : 0.46}
         tabPosition="left"
         draggable={false}
         zoomOnClick={false}
         intro={false}
+        open={open && wide}
         onOpenChange={setOpen}
         style={{ '--front': front(items.slice(0, SPOTS.length).map(drawing)) } as CSSProperties}
         onItemClick={(_, n) => navigate(`/items/${items[n].id}`, { viewTransition: true })}
@@ -90,6 +92,7 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
         ))}
       </Folder>
       <Tag item={{ name: title, spec: `${items.length} ${items.length === 1 ? 'item' : 'items'}` }} />
+      {open && !wide && <FolderSheet title={title} group={KINDS[kind].group} items={items} onClose={() => setOpen(false)} />}
     </li>
   )
 }

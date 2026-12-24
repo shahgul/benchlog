@@ -48,6 +48,10 @@ The folder front (`app/src/components/KindFolder.tsx`) carries up to three of it
 - Tall or square drawings sit in a row; wide ones (lenses) two above one.
 - **No circle or white panel behind them.** The owner rejected it, and asked for the front to be artful, not blank.
 
+## Phone first
+
+The owner mostly opens Bencho on a phone, so judge every change there first. Below 760 px the board and Places are three across, drawings share one height, and folders open as a bottom sheet instead of fanning out. Do not add anything that takes a whole row for one thing. On wide screens keep clear space between neighbours without leaving it sparse.
+
 ## Colour and type
 
 Tokens are in `app/src/styles/base.css`.
