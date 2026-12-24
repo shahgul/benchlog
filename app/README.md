@@ -59,7 +59,7 @@ Ideas from a second review (Claude Opus):
 
 Also open:
 
-- [ ] Update Vite past 8.3.6: `npm audit` reports a critical flaw in the dev server (production serves built files)
+- [x] Update Vite past 8.3.6 (now 8.4.6), which fixes a critical flaw in the dev server
 - [ ] Ask searches notes
 - [ ] Agent add can attach invoices
 - [ ] Invoice auto-fill and PC build questions (AI, optional; manual entry stays complete)
