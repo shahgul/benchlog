@@ -1,12 +1,11 @@
 import { drawing, kindKey } from '../art/drawing'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ItemRow } from '../components/ItemRow'
 import { Sticker } from '../components/Sticker'
 import { day, money } from '../format'
 import { usePageTitle } from '../hooks'
 import { KINDS } from '../kinds'
-import { boughtIn, boughtOn, spend } from '../search'
+import { boughtOn, spend } from '../search'
 import { useStore } from '../store'
 import { travels } from '../transition'
 import type { Item } from '../types'
@@ -19,22 +18,24 @@ function totalText(items: Item[]) {
   return unknown ? `${money(total)}, not counting ${unknown} with no price recorded` : money(total)
 }
 
-const monthName = (month: string) => new Date(`${month}-01T00:00:00`).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })
+const monthName = (month: number) => new Date(2000, month, 1).toLocaleDateString('en-IN', { month: 'short' })
 
 export default function Recent() {
   usePageTitle('Recent purchases')
   const { data, ready } = useStore()
-  const [year] = useState(() => new Date().getFullYear())
-  const items = boughtIn(data.items, year)
-  const months = new Map<string, Item[]>()
-  for (const i of items) {
-    const month = i.purchaseDate.slice(0, 7)
-    months.set(month, [...(months.get(month) ?? []), i])
-  }
-  const undated = data.items.filter((i) => !boughtOn(i)).length
-  const older = data.items
-    .filter((i) => boughtOn(i) && i.purchaseDate < `${year}-01-01`)
-    .sort((a, b) => b.purchaseDate.localeCompare(a.purchaseDate))
+  const [picked, setPicked] = useState<number | null>(null)
+  const [month, setMonth] = useState<number | null>(null)
+  const dated = data.items.filter((i) => boughtOn(i)).sort((a, b) => b.purchaseDate.localeCompare(a.purchaseDate) || b.tag - a.tag)
+  const years = [...new Set(dated.map((i) => Number(i.purchaseDate.slice(0, 4))))]
+  const year = picked !== null && years.includes(picked) ? picked : years[0]
+  const items = dated.filter((i) => Number(i.purchaseDate.slice(0, 4)) === year)
+  const months = Array.from({ length: 12 }, (_, m) => items.filter((i) => Number(i.purchaseDate.slice(5, 7)) === m + 1))
+  // bars show money where prices are recorded, and a count of things where none are
+  const priced = spend(items).known > 0
+  const height = (bought: Item[]) => (priced ? spend(bought).total : bought.length)
+  const tallest = Math.max(1, ...months.map(height))
+  const shown = month === null ? items : months[month]
+  const undated = data.items.length - dated.length
 
   return (
     <>
@@ -50,24 +51,47 @@ export default function Recent() {
             </Link>
           </p>
         </>
-      ) : !items.length ? (
+      ) : !dated.length ? (
         <p className="lead">
-          Nothing bought in {year} is recorded. <Link to="/">See the board</Link>
+          Nothing has a purchase date yet. <Link to="/">See the board</Link>
         </p>
       ) : (
-        <p className="lead">
-          {things(items.length)} bought in {year}. Spent: {totalText(items)}.
-        </p>
-      )}
-
-      {[...months].map(([month, bought]) => (
-        <section className="month" key={month} aria-labelledby={`m-${month}`}>
-          <div>
-            <h2 id={`m-${month}`}>{monthName(month)}</h2>
-            <span className="num">{totalText(bought)}</span>
+        <>
+          <div className="pick" role="group" aria-label="Year">
+            {years.map((y) => (
+              <button
+                key={y}
+                type="button"
+                className={y === year ? 'on' : ''}
+                aria-pressed={y === year}
+                onClick={() => {
+                  setPicked(y)
+                  setMonth(null)
+                }}
+              >
+                {y}
+              </button>
+            ))}
           </div>
+          <div className="spend" role="group" aria-label={priced ? `Spend by month in ${year}` : `Things bought by month in ${year}`}>
+            {months.map((bought, m) => (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={month === m}
+                aria-label={`${monthName(m)}: ${things(bought.length)}${bought.length ? `, ${totalText(bought)}` : ''}`}
+                onClick={() => setMonth(month === m || !bought.length ? null : m)}
+              >
+                <span className="bar" style={{ height: `${bought.length ? Math.max(8, (height(bought) / tallest) * 100) : 0}%` }} />
+                <span aria-hidden="true">{monthName(m).slice(0, 1)}</span>
+              </button>
+            ))}
+          </div>
+          <p className="lead" aria-live="polite">
+            {things(shown.length)} bought in {month === null ? year : `${monthName(month)} ${year}`}. Spent: {totalText(shown)}.
+          </p>
           <ul className="bench">
-            {bought.map((i) => {
+            {shown.map((i) => {
               const k = KINDS[kindKey(i)]
               return (
                 <li key={i.id}>
@@ -76,32 +100,21 @@ export default function Recent() {
                       <Sticker art={drawing(i)} style={travels(i.id)} />
                     </span>
                     <span className="cap">
-                      <b>{k.label}</b>
-                      <small>{i.name}</small>
+                      <b>{i.name}</b>
                       <small>{day(i.purchaseDate)}</small>
-                      <span className={`num${i.price == null ? ' unpriced' : ''}`}>
-                        {i.price == null ? 'Price not recorded' : `${money(i.price)}${i.quantity > 1 ? ` × ${i.quantity}` : ''}`}
-                      </span>
+                      {i.price != null && (
+                        <span className="num">
+                          {money(i.price)}
+                          {i.quantity > 1 ? ` × ${i.quantity}` : ''}
+                        </span>
+                      )}
                     </span>
                   </Link>
                 </li>
               )
             })}
           </ul>
-        </section>
-      ))}
-
-      {ready && !items.length && older.length > 0 && (
-        <section className="sec">
-          <h2>Bought before {year}</h2>
-          <ul className="rows">
-            {older.slice(0, 4).map((i) => (
-              <ItemRow key={i.id} item={i}>
-                {day(i.purchaseDate)}
-              </ItemRow>
-            ))}
-          </ul>
-        </section>
+        </>
       )}
 
       {ready && undated > 0 && (

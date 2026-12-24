@@ -78,6 +78,8 @@ export interface Item {
   price: number | null
   store: string
   warrantyMonths: number
+  /** The owner said there is none, so the timeline stops asking. */
+  noWarranty: boolean
   location: string
   status: Status
   /** Who has it, or who it went to. '' is the owner. */

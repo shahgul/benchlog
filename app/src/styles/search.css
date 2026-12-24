@@ -46,3 +46,13 @@
   .rows .row > span:nth-child(2) { padding-block: 8px }
 }
 
+/* recent: the year, then what each month cost */
+.pick button.on { background: #29233a; color: #fff; font-weight: 700 }
+.spend { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; max-width: 620px; margin: 8px 0 14px }
+.spend button { display: grid; grid-template-rows: 90px auto; align-items: end; gap: 4px; padding: 4px 0; border: 0; border-radius: 8px; background: none; color: var(--ink); font-size: 13px }
+.spend .bar { display: block; width: 100%; border: 2px solid var(--ink); border-bottom-width: 0; border-radius: 6px 6px 0 0; background: #efc863; transition: height 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) }
+.spend button[aria-pressed='true'] { background: var(--hover); font-weight: 700 }
+.spend button[aria-pressed='true'] .bar { background: #e2603a }
+.spend button:hover { background: var(--hover) }
+.spend .bar[style*='height: 0%'] { border-width: 0 }
+@media (prefers-reduced-motion: reduce) { .spend .bar { transition: none } }

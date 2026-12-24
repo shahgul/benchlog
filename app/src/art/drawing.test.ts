@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drawing, kindKey } from './drawing'
+import { drawing, guessArt, kindKey } from './drawing'
 
 const item = (art: 'phone' | 'tablet' | 'monitor', name: string, brand = '') => ({ art, name, brand, model: '' })
 
@@ -61,5 +61,14 @@ describe('drawing', () => {
     const of = (name: string) => drawing({ art: 'usbcable', name, brand: '', model: '' })
     expect(of('SURGE 4-in-1 Cable')).toBe('usbcable-multi')
     expect(of('POP Magnetic Cable')).toBe('usbcable')
+  })
+
+  it('guesses the drawing from a typed name, and says when it cannot', () => {
+    expect(guessArt('Dyson hair straightener')).toBe('straightener')
+    expect(guessArt('iPhone cable')).toBe('usbcable')
+    expect(guessArt('iPhone 16')).toBe('phone')
+    expect(guessArt('Sigma 35mm F1.4')).toBe('lens')
+    expect(guessArt('LG washing machine')).toBe('washer')
+    expect(guessArt('Desk lamp')).toBeNull()
   })
 })

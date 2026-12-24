@@ -31,6 +31,7 @@ export function normalizeItem(raw: unknown): Item {
     price: typeof raw.price === 'number' && Number.isFinite(raw.price) ? raw.price : null,
     store: text(raw.store),
     warrantyMonths: count(raw.warrantyMonths, 0),
+    noWarranty: raw.noWarranty === true,
     location: text(raw.location),
     status: STATUSES.some(([s]) => s === raw.status) ? (raw.status as Status) : 'owned',
     person: text(raw.person),

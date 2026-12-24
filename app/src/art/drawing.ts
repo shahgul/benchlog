@@ -68,3 +68,38 @@ export function drawing(i: Named): DrawingKey {
   if (kind === 'geyser' && /\b(instant|[1-5] ?l(itre)?)\b/.test(`${w} ${(i.spec ?? '').toLowerCase()}`)) return 'geyser-instant'
   return kind
 }
+
+/** First match wins, so the narrower word comes first: an "iPhone cable" is a cable. */
+const TYPED: [RegExp, ArtKey][] = [
+  [/\b(power ?bank)\b/, 'powerbank'],
+  [/\b(hdmi|displayport)\b.*\bcable\b|\bdisplay cable\b/, 'dpcable'],
+  [/\bcable\b/, 'usbcable'],
+  [/\b(charger|adapter)\b/, 'charger'],
+  ...BOXED,
+  [/\b(earbuds?|buds\d?|airpods|airdopes)\b/, 'earbuds'],
+  [/\b(headphones?|headset)\b/, 'headphones'],
+  [/\b(lens|\d+ ?mm)\b|\d+mm\b/, 'lens'],
+  [/\b(webcam)\b/, 'webcam'],
+  [/\b(camera|mirrorless|dslr)\b/, 'camera'],
+  [/\b(tv|television|bravia)\b/, 'tv'],
+  [/\bmonitor\b/, 'monitor'],
+  [/\b(laptop|macbook|thinkpad|extensa|predator|zenbook|vivobook)\b/, 'laptop'],
+  [/\b(ipad|tablet|galaxy tab|legion tab)\b/, 'tablet'],
+  [/\b(iphone|phone|pixel|galaxy [sazm]\d|moto|motorola|nokia|realme|redmi|oneplus)\b/, 'phone'],
+  [/\bmouse\b/, 'mouse'],
+  [/\bkeyboard\b/, 'keyboard'],
+  [/\bspeaker\b/, 'speaker'],
+  [/\b(mic|microphone)\b/, 'mic'],
+  [/\b(ssd|nvme)\b/, 'ssd'],
+  [/\b(hdd|hard (disk|drive)|my passport)\b/, 'hdd'],
+  [/\b(rtx|gtx|graphics card)\b/, 'gpu'],
+  [/\bmotherboard\b/, 'motherboard'],
+  [/\b(ram|ddr[45])\b/, 'ram'],
+  [/\bups\b/, 'ups'],
+]
+
+/** A drawing for a name as it is typed, or null when the words do not say. */
+export function guessArt(name: string): ArtKey | null {
+  const words = name.toLowerCase()
+  return TYPED.find(([match]) => match.test(words))?.[1] ?? null
+}

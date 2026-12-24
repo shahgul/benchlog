@@ -56,6 +56,7 @@ export function toFields(i: Item, hashes: Hashes): ItemFields {
     warrantyMonths: Math.min(1200, Math.max(0, Math.round(i.warrantyMonths))),
     location: i.location,
     status: i.status,
+    noWarranty: i.noWarranty,
     person: i.person,
     statusDate: isDay(i.statusDate) ? i.statusDate : '',
     salePrice: i.salePrice !== null && i.salePrice >= 0 ? i.salePrice : null,

@@ -1,9 +1,13 @@
-import { drawing, kindKey } from '../art/drawing'
+import { drawing, guessArt, kindKey } from '../art/drawing'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { isArtKey } from '../art/stickers'
 import { KINDS } from '../kinds'
 import { STATUSES, USES, type Attachment, type Draft, type Item, type Status, type Use } from '../types'
-import { Hung, Sticker, Tag } from './Sticker'
+import { Hung, Tag } from './Sticker'
+import ClickSpark from './bits/ClickSpark'
+import { KindPicker } from './KindPicker'
+import { people } from '../holding'
+import { useStore } from '../store'
 import { DateField } from './ui/DateField'
 import { Select } from './ui/Select'
 import { Stepper } from './ui/Stepper'
@@ -30,6 +34,7 @@ export const blankDraft = (): Draft => ({
   price: null,
   store: '',
   warrantyMonths: 0,
+  noWarranty: false,
   location: '',
   status: 'owned',
   person: '',
@@ -57,6 +62,26 @@ const PROBLEMS: Record<string, string> = {
   warrantyMonths: 'Warranty must be a whole number of months, or 0 for none.',
 }
 
+/** yyyy-mm-dd, so many days back, in local time. */
+const daysAgo = (n: number) => {
+  const d = new Date(Date.now() - n * 86_400_000)
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10)
+}
+
+/** A row of one-tap answers. */
+function Chips({ label, value, options, onPick }: { label: string; value: string; options: [string, string][]; onPick: (value: string) => void }) {
+  return (
+    <div className="chip-row" role="group" aria-label={label}>
+      <span>{label}</span>
+      {options.map(([v, text]) => (
+        <button key={text} type="button" aria-pressed={value === v} onClick={() => onPick(v)}>
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 interface Props {
   initial?: Item
   seed?: Draft
@@ -72,6 +97,9 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
   const [reading, setReading] = useState(false)
   const [startOpen] = useState(() => Boolean(seed?.brand || seed?.store))
   const more = useRef<HTMLDetailsElement>(null)
+  const holders = people(useStore().data.items)
+  // once a drawing is chosen by hand, typing leaves it alone
+  const [chosen, setChosen] = useState(Boolean(initial || seed))
   const up = <K extends keyof Draft>(k: K, v: Draft[K]) => {
     setD((p) => ({ ...p, [k]: v }))
     setError((e) => (e?.field === k ? null : e))
@@ -80,9 +108,16 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
 
   function pickKind(art: string) {
     if (!isArtKey(art)) return
+    setChosen(true)
     // going back to the saved kind also brings back the saved category
     const category = initial && art === initial.art ? initial.category : KINDS[art].category
     setD((p) => ({ ...p, art, category }))
+  }
+
+  function typeName(name: string) {
+    up('name', name)
+    const art = !chosen && guessArt(name)
+    if (art) setD((p) => ({ ...p, art, category: KINDS[art].category }))
   }
 
   async function onFiles(e: ChangeEvent<HTMLInputElement>) {
@@ -127,34 +162,8 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
     onSave({ ...d, name: d.name.trim(), spec: d.spec.trim(), quantity: Math.max(1, d.quantity || 1), person, statusDate, salePrice }, again)
   }
 
-  const preview = { name: d.name.trim() || 'Name', spec: d.spec.trim() || (initial ? '' : 'Main spec') }
-
-  return (
+  const ownership = (
     <>
-      <h1 tabIndex={-1}>{title}</h1>
-      <div className="adder">
-        <form className="addf" onSubmit={submit} noValidate>
-          <div className="field">
-            <span id="f-kind">What is it</span>
-            <Select
-              labelledBy="f-kind"
-              value={d.art}
-              onChange={pickKind}
-              options={Object.entries(KINDS).map(([art, k]) => ({ value: art, label: k.label, art: <Sticker art={art as keyof typeof KINDS} /> }))}
-            />
-          </div>
-          <label className="field">
-            Name
-            <input name="name" required autoFocus={Boolean(seed)} autoComplete="off" value={d.name} onChange={(e) => up('name', e.target.value)} placeholder="USB-C to HDMI cable" {...flag('name')} />
-          </label>
-          <label className="field">
-            Main spec
-            <input name="spec" required={!initial} autoComplete="off" value={d.spec} onChange={(e) => up('spec', e.target.value)} placeholder="4 TB NVMe" {...flag('spec')} />
-          </label>
-          <label className="field">
-            Where it is
-            <input autoComplete="off" value={d.location} onChange={(e) => up('location', e.target.value)} placeholder="Parts drawer 1" />
-          </label>
           <div className="field">
             <span id="f-status">Status</span>
             <Select labelledBy="f-status" value={d.status} onChange={(v) => up('status', v as Status)} options={STATUSES.map(([value, label]) => ({ value, label }))} />
@@ -181,10 +190,47 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
             <span id="f-use">How you use it</span>
             <Select labelledBy="f-use" value={d.use} onChange={(v) => up('use', v as Use)} options={USES.map(([value, label]) => ({ value, label }))} />
           </div>
+    </>
+  )
+
+  const preview = { name: d.name.trim() || 'Name', spec: d.spec.trim() || (initial ? '' : 'Main spec') }
+
+  return (
+    <>
+      <h1 tabIndex={-1}>{title}</h1>
+      <div className="adder">
+        <form className="addf" onSubmit={submit} noValidate>
+          <label className={`field${initial ? '' : ' big'}`}>
+            {initial ? 'Name' : 'What did you buy?'}
+            <input name="name" required autoFocus={!initial} autoComplete="off" value={d.name} onChange={(e) => typeName(e.target.value)} placeholder="Dyson hair straightener" {...flag('name')} />
+          </label>
+          <KindPicker value={d.art} onPick={pickKind} />
+          <label className="field">
+            Main spec
+            <input name="spec" required={!initial} autoComplete="off" value={d.spec} onChange={(e) => up('spec', e.target.value)} placeholder="4 TB NVMe" {...flag('spec')} />
+          </label>
+          <label className="field">
+            Where it is
+            <input autoComplete="off" value={d.location} onChange={(e) => up('location', e.target.value)} placeholder="Parts drawer 1" />
+          </label>
+          {initial ? (
+            ownership
+          ) : (
+            <ClickSpark sparkColor="#efc863" className="chips">
+              <Chips label="Bought" value={d.purchaseDate} onPick={(v) => up('purchaseDate', v)} options={[[daysAgo(0), 'Today'], [daysAgo(1), 'Yesterday'], ['', 'Not sure']]} />
+              <Chips label="Warranty" value={String(d.noWarranty ? -1 : d.warrantyMonths)} onPick={(v) => setD((p) => ({ ...p, noWarranty: v === '-1', warrantyMonths: Math.max(0, Number(v)) }))} options={[['-1', 'None'], ['12', '1 year'], ['24', '2 years'], ['60', '5 years']]} />
+              <Chips label="For" value={d.person} onPick={(v) => up('person', v)} options={[['', 'Me'], ...[...new Set(['Wife', ...holders])].map((n): [string, string] => [n, n])]} />
+              <label className="chip-file">
+                {reading ? 'Reading the file' : d.attachments.length ? `${d.attachments.length} attached` : 'Add invoice or photo'}
+                <input type="file" accept="image/*,application/pdf" multiple onChange={onFiles} />
+              </label>
+            </ClickSpark>
+          )}
 
           <details ref={more} open={startOpen}>
             <summary>More details</summary>
             <div className="more">
+              {!initial && ownership}
               <label className="field">
                 Brand
                 <input value={d.brand} onChange={(e) => up('brand', e.target.value)} />
@@ -215,7 +261,7 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
               </label>
               <label className="field">
                 Warranty in months
-                <Stepper name="warrantyMonths" what="months of warranty" min={0} placeholder="0" value={d.warrantyMonths} onChange={(v) => up('warrantyMonths', v)} {...flag('warrantyMonths')} />
+                <Stepper name="warrantyMonths" what="months of warranty" min={0} placeholder="0" value={d.warrantyMonths} onChange={(v) => setD((p) => ({ ...p, warrantyMonths: v, noWarranty: false }))} {...flag('warrantyMonths')} />
               </label>
               <label className="field wide">
                 Notes
