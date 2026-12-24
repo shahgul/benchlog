@@ -59,7 +59,7 @@ const onResize = (changed: () => void) => {
   return () => roomy.removeEventListener('change', changed)
 }
 
-export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean }) {
+export function KindFolder({ hanging }: { hanging: Hanging }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const wide = useSyncExternalStore(onResize, () => roomy.matches)
@@ -68,7 +68,7 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
   // papers fan out only where there is room and they stay readable
   const fans = wide && items.length <= FOLDER_FAN
   return (
-    <li className={`pocket${off ? ' off' : ''}${open && fans ? ' open' : ''}`} inert={off}>
+    <li className={`pocket${open && fans ? ' open' : ''}`}>
       <Folder
         label={`${title} · ${items.length}`}
         color={PAINT[KINDS[kind].group]}

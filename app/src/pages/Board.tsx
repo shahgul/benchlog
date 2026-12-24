@@ -38,7 +38,7 @@ export default function Board() {
     lastWho = who
   }, [who])
 
-  const [arrive] = useState(() => !arrived)
+  const [arrive, setArrive] = useState(() => !arrived)
   const shown = ready && data.items.length > 0
   useEffect(() => {
     if (shown) arrived = true
@@ -78,11 +78,19 @@ export default function Board() {
   // a name can leave the list, when its last thing comes back
   const picked = who && !holders.some((p) => samePerson(p, who)) ? null : who
   const shows = (i: Item) => (filter === 'all' || i.use === filter) && (picked === null || samePerson(i.person, picked))
-  const left = items.filter(shows).length
+  const left = items.filter(shows)
+  const filtering = filter !== 'all' || picked !== null
+  const narrowedTo = [filter !== 'all' && USES.find(([u]) => u === filter)![1], picked !== null && (picked || 'With me')].filter(Boolean).join(', ')
 
   function pick(f: Filter) {
     lastFilter = f
     setFilter(f)
+    setArrive(false)
+  }
+
+  function pickWho(name: string | null) {
+    setWho(name)
+    setArrive(false)
   }
 
   return (
@@ -100,7 +108,9 @@ export default function Board() {
         </p>
       )}
       <div className="pick" role="group" aria-label="Show by how it is used">
-        {([['all', 'All'], ...USES] as const).map(([use, label]) => (
+        {([['all', 'All'], ...USES] as const)
+          .filter(([use]) => use === 'all' || use === filter || items.some((i) => i.use === use))
+          .map(([use, label]) => (
           <button key={use} type="button" aria-pressed={filter === use} onClick={() => pick(use)}>
             {filter === use && <motion.span layoutId="picked" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
             {label} <span className="num">{use === 'all' ? items.length : items.filter((i) => i.use === use).length}</span>
@@ -109,20 +119,37 @@ export default function Board() {
       </div>
       {holders.length > 0 && (
         <div className="pick" role="group" aria-label="Show by who has it">
-          {[null, '', ...holders].map((name) => (
-            <button key={name ?? '*'} type="button" aria-pressed={picked === name} onClick={() => setWho(name)}>
+          {[null, '', ...holders]
+            .filter((name) => name !== '' || picked === '' || items.some((i) => !i.person.trim()))
+            .map((name) => (
+            <button key={name ?? '*'} type="button" aria-pressed={picked === name} onClick={() => pickWho(name)}>
               {picked === name && <motion.span layoutId="holder" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
               {name === null ? 'Anyone' : name || 'With me'} <span className="num">{name === null ? items.length : items.filter((i) => samePerson(i.person, name)).length}</span>
             </button>
           ))}
         </div>
       )}
-      <p className="said" aria-live="polite">
-        {filter === 'all' && picked === null ? 'Pick one to take everything else off the board.' : `${left} on the board. The outlines show where the rest hang.`}
-      </p>
+      <div className="said" aria-live="polite">
+        {filtering && (
+          <p className="showing">
+            <span>
+              Showing <b>{narrowedTo}</b> · <b className="num">{left.length}</b> of {items.length}
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                pick('all')
+                pickWho(null)
+              }}
+            >
+              <span aria-hidden="true">✕</span> Clear
+            </button>
+          </p>
+        )}
+      </div>
       <div className={`boards${arrive ? ' arrive' : ''}`}>
         {GROUPS.map(([group, title]) => {
-          const hanging = items.filter((i) => KINDS[kindKey(i)].group === group)
+          const hanging = left.filter((i) => KINDS[kindKey(i)].group === group)
           if (!hanging.length) return null
           // a board takes width in proportion to what hangs on it
           const pegs = hangings(hanging)
@@ -136,14 +163,10 @@ export default function Board() {
               <ul className="hang holes">
                 {pegs.map((h, n) => {
                   const [i] = h.items
-                  if (h.folder) {
-                    // a filtered board keeps only the matching papers in the folder
-                    const kept = h.items.filter(shows)
-                    return <KindFolder key={`${h.kind}-${filter}-${picked}`} hanging={kept.length ? { ...h, items: kept } : h} off={!kept.length} />
-                  }
+                  if (h.folder) return <KindFolder key={`${h.kind}-${filter}-${picked}`} hanging={h} />
                   return (
                     <li key={i.id}>
-                      <Link className={`thing w${KINDS[h.kind].span}${shows(i) ? '' : ' off'}${i.status === 'lent' ? ' away' : ''}`} to={`/items/${i.id}`} inert={!shows(i)} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
+                      <Link className={`thing w${KINDS[h.kind].span}${i.status === 'lent' ? ' away' : ''}`} to={`/items/${i.id}`} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
                         <span className="sr">
                           {KINDS[h.kind].label}{i.status === 'lent' && `, ${holding(i)}`}:{' '}
                         </span>
