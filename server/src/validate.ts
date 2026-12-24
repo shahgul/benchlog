@@ -48,6 +48,11 @@ const date: Check<string> = (value, where) => {
   return value as string
 }
 
+const flag: Check<boolean> = (value, where) => {
+  if (typeof value !== 'boolean') throw bad(`${where} must be true or false.`)
+  return value
+}
+
 const price: Check<number | null> = (value, where) => {
   if (value === null) return null
   if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1e12) throw bad(`${where} must be a price or null.`)
@@ -94,6 +99,7 @@ const FIELDS: { [K in keyof ItemFields]: Check<ItemFields[K]> } = {
   status: oneOf(STATUS_NAMES),
   person: text(500),
   statusDate: date,
+  noWarranty: flag,
   salePrice: price,
   notes: text(20_000),
   attachments,

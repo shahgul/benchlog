@@ -4,11 +4,19 @@ import { Sticker } from '../components/Sticker'
 import { day, leftText } from '../format'
 import { usePageTitle } from '../hooks'
 import { useStore } from '../store'
+import { WarrantyQueue } from '../components/WarrantyQueue'
+import { isGone } from '../holding'
 import type { Item } from '../types'
 import { parseDate, SOON_DAYS, warrantyOf, type Warranty } from '../warranty'
 import '../styles/places.css'
 
 const WORD = { expired: 'Ended', soon: 'Ends soon', active: 'Covered', none: '' }
+
+const GROUPED = [
+  ['soon', `Ends within ${SOON_DAYS} days`],
+  ['active', 'Covered'],
+  ['expired', 'Ended'],
+] as const
 
 interface Line {
   item: Item
@@ -66,41 +74,31 @@ export default function Timeline() {
 
   const today = startOfToday()
   const lines: Line[] = data.items
+    .filter((item) => !isGone(item))
     .flatMap((item) => {
       const w = warrantyOf(item, today)
       return w.end ? [{ item, w, end: w.end }] : []
     })
     .sort((a, b) => a.end.getTime() - b.end.getTime() || a.item.tag - b.item.tag)
 
-  const bare = data.items.length - lines.length
-  const bareText = `${bare} ${bare === 1 ? 'item has' : 'items have'} no warranty recorded`
-
   if (!lines.length) {
     return (
       <>
         <h1>Timeline</h1>
-        <p className="lead">
-          {bareText}, so there is nothing to draw. Open an item from the <Link to="/">board</Link> to add its purchase date and warranty length, or{' '}
-          <Link to="/items/new">add a new item</Link>.
-        </p>
+        <p className="lead">Warranties you record are drawn here, with the ones ending soonest first.</p>
+        <WarrantyQueue />
       </>
     )
   }
 
   const { at, years } = scaleOf(lines, today)
   const todayAt = at(today.getTime())
-  const count = (s: Warranty['status']) => lines.filter((l) => l.w.status === s).length
 
   return (
     <>
       <h1>Timeline</h1>
-      <p className="lead">
-        Every warranty, ordered by the date it ends, so ended ones come first. The upright line is today, {day(today)}.
-      </p>
-      <p className="tl-sum num">
-        <b>{count('expired')}</b> ended, <b>{count('soon')}</b> ending within {SOON_DAYS} days, <b>{count('active')}</b> covered for longer.
-        {bare > 0 && ` ${bareText} and ${bare === 1 ? 'is' : 'are'} not shown.`}
-      </p>
+      <p className="lead">The upright line is today, {day(today)}.</p>
+      <WarrantyQueue />
 
       <div className="tl">
         <div className="tl-axis num" aria-hidden="true">
@@ -116,8 +114,18 @@ export default function Timeline() {
           </div>
         </div>
 
-        <ul className="rows tl-rows">
-          {lines.map(({ item, w, end }) => {
+        {GROUPED.map(([status, title]) => {
+          const group = lines.filter((l) => l.w.status === status)
+          // ended ones read newest first
+          if (status === 'expired') group.reverse()
+          if (!group.length) return null
+          return (
+            <section className="sec" key={status} aria-labelledby={`tl-${status}`}>
+              <h2 id={`tl-${status}`}>
+                {title} <span className="num">{group.length}</span>
+              </h2>
+              <ul className="rows tl-rows">
+          {group.map(({ item, w, end }) => {
             const start = at(parseDate(item.purchaseDate).getTime())
             return (
               <ItemRow key={item.id} item={item}>
@@ -134,7 +142,10 @@ export default function Timeline() {
               </ItemRow>
             )
           })}
-        </ul>
+              </ul>
+            </section>
+          )
+        })}
       </div>
     </>
   )

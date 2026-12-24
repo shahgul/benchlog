@@ -58,7 +58,23 @@ box:[100,96,()=>p('M12 32l38-18 38 18-38 18z',Y)+p('M12 32v40l38 18V50z',O)+p('M
 powerbank:[100,136,()=>r(36,2,28,12,3,S)+r(18,9,64,122,12,B)+p('M54 38L36 70h13l-4 26 19-34H51z',Y)+rep(4,i=>c(35+i*10,117,2.800,i<3?W:B))]
 }) satisfies Record<string,[number,number,()=>string]>;
 /** Other bodies for a kind, picked from the brand and name (see drawing.ts). Never stored; same size as the kind. */
+/** A zoom is long with two rubber rings; a prime is short and wide with a big front glass. The band says who made it. */
+const zoomLens=(band:string)=>()=>r(2,36,12,40,2,S)+r(12,26,34,60,4,D)+rep(3,i=>p(`M${20+i*9} 36v40`))+r(46,30,10,52,2,band)+r(56,22,42,68,4,D)+rep(5,i=>p(`M${63+i*7} 32v48`))+r(98,10,34,92,6,D)+p('M104 34h18M104 44h11')+`<ellipse cx="132" cy="56" rx="11" ry="42" fill="${A}"/>`+flat('M129 30q-6 25-2 44 0-25 2-44z',W);
+const primeLens=(band:string)=>()=>r(32,38,14,36,2,S)+r(44,24,42,64,5,D)+rep(4,i=>p(`M${52+i*9} 34v44`))+r(86,16,10,80,2,band)+r(96,8,28,96,7,D)+`<ellipse cx="124" cy="56" rx="17" ry="44" fill="${A}"/>`+`<ellipse cx="126" cy="56" rx="9" ry="26" fill="${B}"/>`+c(121,38,4,W);
 const VARIANTS={
+// a 2- to 4-in-1 cable: two braided ends, each a USB-C plug with its adapter parked above on a tether
+'usbcable-multi':[150,132,()=>tube('M44 104V110Q44 128 75 128T106 110V104',9,D)+rep(6,i=>p(`M${51+i*9} ${i<1||i>4?118:124}l5 7`))
+  +tube('M40 100H20L9 76V60L20 40h10',4,M)+tube('M110 100h20l11-24V60L130 40h-10',4,M)
+  +r(38,92,12,16,3,M)+r(100,92,12,16,3,M)+r(35,52,18,12,2,S)+r(97,52,18,12,2,S)
+  +r(30,62,28,34,5,D)+r(92,62,28,34,5,D)
+  +r(37,4,14,14,3,W)+rep(3,i=>p(`M${40.5+i*3.5} 7v6`))+r(30,16,28,32,5,D)
+  +r(94,4,24,20,2,S)+r(99,10,5,5,1,K)+r(108,10,5,5,1,K)+r(92,22,28,28,5,D)],
+'lens-zoom':[150,112,zoomLens(O)],
+'lens-zoom-tamron':[150,112,zoomLens(Y)],
+'lens-zoom-sigma':[150,112,zoomLens(W)],
+'lens-prime':[150,112,primeLens(O)],
+'lens-prime-tamron':[150,112,primeLens(Y)],
+'lens-prime-sigma':[150,112,primeLens(W)],
 'laptop-gaming':[210,136,()=>r(28,4,154,102,5,'#2f3450')+r(36,11,138,86,2,'#4a2a6b')+flat('M36 97L96 11h26L62 97z',O)+flat('M70 97l60-86h10L80 97z',Y)+p('M148 34l14 14-14 14-14-14z',A)+p('M8 105h194l8 17q0 9-10 9H10q-10 0-10-9z',D)+rep(14,i=>r(28+i*11.200,111,8,7,1.500,[O,O,Y,Y,G,G,A,A,B,B,'#b48ac0','#b48ac0',O,O][i]))+r(34,100,34,7,2,O)+r(142,100,34,7,2,O)+p('M86 125h38')],
 'phone-keypad':[100,150,()=>r(24,6,52,138,13,Y)+r(31,18,38,44,4,D)+p('M41 12h18')+r(40,30,20,12,2,A)+r(36,68,28,9,4,S)+rep(4,j=>rep(3,i=>r(32+i*13,84+j*13,10,9,3,W)))],
 'earbuds-apple':[100,96,()=>r(27,26,10,32,5,W)+r(63,26,10,32,5,W)+`<ellipse cx="32" cy="18" rx="13" ry="15" fill="${W}"/><ellipse cx="68" cy="18" rx="13" ry="15" fill="${W}"/>`+c(27,16,4,D)+c(73,16,4,D)+r(18,44,64,50,18,W)+p('M19 58h62')+c(50,74,3,G)],

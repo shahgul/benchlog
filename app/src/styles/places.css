@@ -39,3 +39,19 @@
 @media (forced-colors: active) {
   .tl-bar, .tl-today { forced-color-adjust: none }
 }
+
+/* timeline: the question card */
+.queue { max-width: 620px; margin-top: 20px; border: 2.5px solid #29233a; border-radius: 14px; background: var(--b); color: #29233a; --ink: #29233a; --soft: #5a5268; --ring: #29233a; --btn: #29233a; --btnt: #fff }
+.queue > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 12px 14px 8px }
+.meter { height: 12px; margin: 0 14px; border: 2px solid #29233a; border-radius: 8px; background: #fffdf8; overflow: hidden }
+.meter span { display: block; height: 100%; background: #1b7350; transition: width 0.3s }
+.ask-card { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px 12px; align-items: center; margin: 12px; padding: 12px; border: 2.5px solid #29233a; border-radius: 12px; background: #fffdf8 }
+.ask-card > svg { width: 72px; height: 62px }
+.ask-card small { display: block; color: var(--soft) }
+.ask-card .when, .ask-card .answers, .ask-card .error { grid-column: 1 / -1 }
+.ask-card .when { display: grid; gap: 4px; font-weight: 700 }
+.ask-card .answers { display: flex; flex-wrap: wrap; gap: 8px }
+.ask-card .answers .btn:active { transform: scale(0.95) }
+.ask-card .ghost { border-color: transparent; text-decoration: underline }
+.ask-card .error { margin: 0 }
+p.ask-card { display: flex; flex-wrap: wrap; justify-content: space-between }

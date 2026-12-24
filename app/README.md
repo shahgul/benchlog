@@ -7,13 +7,13 @@ A catalogue of what you own: laptops, phones, PC parts, cameras, chargers, the d
 | Route | What it does |
 | --- | --- |
 | `/` | The board: every item by group, filtered by how you use it; two or more of a kind share a folder (three for laptops, tablets and screens). Three across on a phone, where a folder opens as a sheet |
-| `/recent` | This year's purchases by month, with what they cost |
+| `/recent` | Purchases by year, with spend by month |
 | `/ask` | Search that answers: where something is, what it cost, whether it is covered (also `Ctrl+K` or `/`) |
-| `/items/new` | Add an item with a live preview, or "Save and add another" for a batch |
+| `/items/new` | Type what you bought and the drawing follows, with one-tap answers; "Save and add another" for a batch |
 | `/items/:id` | Item page: facts, notes, photos and invoices |
 | `/items/:id/edit` | Edit an item |
 | `/places` | What is kept where |
-| `/timeline` | Every warranty on one line |
+| `/timeline` | Fill in warranties one tap at a time, then see them grouped: ending soon, covered, ended |
 | `/backup` | Sync, export JSON or CSV, import a backup, load examples, erase everything |
 
 ## Run it

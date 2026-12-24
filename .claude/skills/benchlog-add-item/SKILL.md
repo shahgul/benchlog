@@ -45,6 +45,7 @@ Check which variables are set, without printing either value.
 | person | string | Who has it or who it went to, the same short name each time (`Wife`, `Father`). `""` for the owner. |
 | statusDate | `yyyy-mm-dd` or `""` | When it was lent or left. Only from the owner. |
 | salePrice | number or null | Rupees, only for `sold`. |
+| noWarranty | true or false | Default `false`. `true` only when the owner says there is none. |
 | warrantyMonths | number | 0 if unknown. A minor detail: never put it on a tag or ask for it first. |
 | attachments | array | `[]`. Invoices are data URLs, 4 MB each at most. |
 | art | string | Key of a drawing, see below. |

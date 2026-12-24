@@ -113,7 +113,7 @@ main:focus { outline: none }
 
 /* room between neighbours on a wide screen */
 @media (min-width: 760px) {
-  .hang { grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); column-gap: 24px }
+  .hang { grid-template-columns: repeat(auto-fill, minmax(36px, 1fr)); column-gap: 20px }
   .hang .thing, .hang li.pocket { padding-bottom: 32px }
   .shelves .pegs { column-gap: 24px }
   .pegs .thing { padding-bottom: 30px }
@@ -141,4 +141,15 @@ main:focus { outline: none }
 .sheet header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; background: #fffdf8 }
 .sheet .row { padding-block: 0 }
 .sheet .row > span:nth-child(2) { padding-block: 8px }
+
+/* sync and backup, beside the lamp */
+.cloud { position: relative; color: inherit }
+.cloud[aria-current] { background: var(--hover) }
+.cloud.flag::after { content: ''; position: absolute; top: 9px; right: 9px; width: 11px; height: 11px; border: 2px solid var(--wall); border-radius: 50%; background: var(--out) }
+.foot span:empty { display: none }
+
+/* on a wide screen a full folder opens as a card in the middle */
+@media (min-width: 760px) {
+  .sheet { width: min(560px, 92vw); margin: auto; border-bottom: 2.5px solid #29233a; border-radius: 18px }
+}
 

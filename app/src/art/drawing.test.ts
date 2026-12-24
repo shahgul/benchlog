@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { drawing, kindKey } from './drawing'
+import { drawing, guessArt, kindKey } from './drawing'
 
 const item = (art: 'phone' | 'tablet' | 'monitor', name: string, brand = '') => ({ art, name, brand, model: '' })
 
@@ -47,5 +47,28 @@ describe('drawing', () => {
     expect(of('earbuds', 'Galaxy Buds2')).toBe('earbuds-samsung')
     expect(of('earbuds', 'AirPods Pro')).toBe('earbuds-apple')
     expect(of('earbuds', 'boAt Airdopes 131')).toBe('earbuds')
+  })
+
+  it('tells a zoom from a prime, and one maker from another', () => {
+    const of = (name: string) => drawing({ art: 'lens', name, brand: '', model: '' })
+    expect(of('Tamron 28-75mm')).toBe('lens-zoom-tamron')
+    expect(of('Sigma 35mm F1.4')).toBe('lens-prime-sigma')
+    expect(of('Sony FE 50mm')).toBe('lens-prime')
+    expect(of('Kit lens')).toBe('lens')
+  })
+
+  it('draws a multi-head cable with its adapters', () => {
+    const of = (name: string) => drawing({ art: 'usbcable', name, brand: '', model: '' })
+    expect(of('SURGE 4-in-1 Cable')).toBe('usbcable-multi')
+    expect(of('POP Magnetic Cable')).toBe('usbcable')
+  })
+
+  it('guesses the drawing from a typed name, and says when it cannot', () => {
+    expect(guessArt('Dyson hair straightener')).toBe('straightener')
+    expect(guessArt('iPhone cable')).toBe('usbcable')
+    expect(guessArt('iPhone 16')).toBe('phone')
+    expect(guessArt('Sigma 35mm F1.4')).toBe('lens')
+    expect(guessArt('LG washing machine')).toBe('washer')
+    expect(guessArt('Desk lamp')).toBeNull()
   })
 })

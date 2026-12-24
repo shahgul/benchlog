@@ -35,11 +35,13 @@ Show the owner the new drawing before it ships.
 - **New kind** (a thing that is not any existing one): add it to `ART`, give it a kind in `app/src/kinds.ts`, and add the key to `ART_KEYS` in `app/src/sync/protocol.ts` (a test compares them). A new category also goes in `CATEGORIES`, `CATEGORY_NAMES` and `CATEGORY_COLOR`. The server must be deployed before it can save the new key. If items are already saved as `box`, add the words that name them to `BOXED` in `app/src/art/drawing.ts`, and give an irregular plural in `app/src/folders.ts`.
 - **Another make of an existing kind** (phones, tablets): add it to `VARIANTS`, same size as the kind, and pick it in `app/src/art/drawing.ts` from brand, name or model. It is never stored, so saved items change at once. Tell makes apart by camera layout, shape and colour, not logos.
 
+Lenses differ by form and maker: a zoom (two focal lengths) is long with two rubber rings, a prime is short and wide with a big front glass, and the coloured band follows the maker.
+
 **Nothing the owner has should hang as the plain box.** Before calling design work done, look at the live board (or the owner's real item names) for boxes and for kinds that should folder. Sample items hide both.
 
 ## Folders and their stickers
 
-Two or more of a kind hang as one folder (three for laptops, tablets, monitors and TVs), at most four papers each, shared evenly (`app/src/folders.ts`). All cables are one kind. `box` never folders. Four is the most that stays readable on a phone.
+Two or more of a kind hang as one folder (three for laptops, tablets, monitors and TVs), one folder per kind (`app/src/folders.ts`). Up to four fan out as papers; a fuller folder opens as a list. All cables are one kind. `box` never folders. 
 
 The folder front (`app/src/components/KindFolder.tsx`) carries up to three of its own drawings as die-cut stickers:
 

@@ -3,7 +3,7 @@ import { FolderSheet } from './FolderSheet'
 import { useNavigate } from 'react-router-dom'
 import { drawing } from '../art/drawing'
 import { artMarkup, artSize, type DrawingKey } from '../art/stickers'
-import { plural, type Hanging } from '../folders'
+import { FOLDER_FAN, plural, type Hanging } from '../folders'
 import { KINDS, type Group } from '../kinds'
 import Folder from './bits/Folder'
 import { Sticker, Tag } from './Sticker'
@@ -63,10 +63,12 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const wide = useSyncExternalStore(onResize, () => roomy.matches)
-  const { kind, items, part, parts } = hanging
-  const title = `${plural(kind, KINDS[kind].label)}${parts > 1 ? ` ${part}` : ''}`
+  const { kind, items } = hanging
+  const title = plural(kind, KINDS[kind].label)
+  // papers fan out only where there is room and they stay readable
+  const fans = wide && items.length <= FOLDER_FAN
   return (
-    <li className={`pocket${off ? ' off' : ''}${open && wide ? ' open' : ''}`} inert={off}>
+    <li className={`pocket${off ? ' off' : ''}${open && fans ? ' open' : ''}`} inert={off}>
       <Folder
         label={`${title} · ${items.length}`}
         color={PAINT[KINDS[kind].group]}
@@ -78,12 +80,12 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
         draggable={false}
         zoomOnClick={false}
         intro={false}
-        open={open && wide}
+        open={open && fans}
         onOpenChange={setOpen}
         style={{ '--front': front(items.slice(0, SPOTS.length).map(drawing)) } as CSSProperties}
         onItemClick={(_, n) => navigate(`/items/${items[n].id}`, { viewTransition: true })}
       >
-        {items.map((i) => (
+        {items.slice(0, FOLDER_FAN).map((i) => (
           <span key={i.id} className="paper">
             <Sticker art={drawing(i)} />
             <b>{i.name}</b>
@@ -92,7 +94,7 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
         ))}
       </Folder>
       <Tag item={{ name: title, spec: `${items.length} ${items.length === 1 ? 'item' : 'items'}` }} />
-      {open && !wide && <FolderSheet title={title} group={KINDS[kind].group} items={items} onClose={() => setOpen(false)} />}
+      {open && !fans && <FolderSheet title={title} group={KINDS[kind].group} items={items} onClose={() => setOpen(false)} />}
     </li>
   )
 }

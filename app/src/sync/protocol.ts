@@ -36,6 +36,7 @@ export interface ItemFields {
   price: number | null
   store: string
   warrantyMonths: number
+  noWarranty: boolean
   location: string
   status: (typeof STATUS_NAMES)[number]
   /** Who has it, or who it went to. '' is the owner. */
@@ -49,7 +50,7 @@ export interface ItemFields {
 }
 
 /** Fields added after items were first stored. Data without them means these. */
-export const ADDED_FIELDS = { status: 'owned', person: '', statusDate: '', salePrice: null } satisfies Partial<ItemFields>
+export const ADDED_FIELDS = { status: 'owned', person: '', statusDate: '', salePrice: null, noWarranty: false } satisfies Partial<ItemFields>
 
 export interface WireItem {
   id: string

@@ -139,7 +139,7 @@ export default function Board() {
                   if (h.folder) {
                     // a filtered board keeps only the matching papers in the folder
                     const kept = h.items.filter(shows)
-                    return <KindFolder key={`${h.kind}-${h.part}-${filter}-${picked}`} hanging={kept.length ? { ...h, items: kept } : h} off={!kept.length} />
+                    return <KindFolder key={`${h.kind}-${filter}-${picked}`} hanging={kept.length ? { ...h, items: kept } : h} off={!kept.length} />
                   }
                   return (
                     <li key={i.id}>

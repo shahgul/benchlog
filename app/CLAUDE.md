@@ -27,6 +27,8 @@ Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run
 - `src/art/drawing.ts`: which drawing and kind an item hangs as
 - `src/folders.ts`, `src/components/KindFolder.tsx`: when a kind hangs as a folder, and its front
 - `src/components/FolderSheet.tsx`: what a folder holds, on a phone
+- `src/components/KindPicker.tsx`: the drawing picker on the item form. `guessArt` in `art/drawing.ts` picks one from the typed name
+- `src/components/WarrantyQueue.tsx`: the one-tap warranty questions on Timeline. "No warranty" is stored as `noWarranty`
 - `src/item.ts`: `normalizeItem` and `normalizeData`, used on load and on import. Add new fields there so old data keeps working.
 - `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file). Nothing is written if the saved list cannot be read.
 - `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `auto.ts` (turning on and checking for changes), `SyncPanel.tsx`. IndexedDB stays the working copy.
@@ -62,7 +64,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 
 ## Owner decision, 2026-12-24: folders and drawings
 
-- Two or more of a kind (three for laptops, tablets and screens) hang as one folder (React Bits `Folder`, `components/bits/`), up to four papers each (`folders.ts`).
+- Two or more of a kind (three for laptops, tablets and screens) hang as one folder (React Bits `Folder`, `components/bits/`), one folder per kind (`folders.ts`); up to four fan out, more open as a list.
 - TVs and monitors are different kinds with different drawings. Phones and tablets differ by make (`art/drawing.ts`, never stored).
 - Tags fit their text; they do not stretch to their neighbours.
 - The owner mostly uses a phone. There the board is three across with drawings at one height, and a folder opens as a bottom sheet (`FolderSheet.tsx`); wide screens fan the papers out.
