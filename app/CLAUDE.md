@@ -6,6 +6,8 @@ Personal inventory for electronics (laptops, tablets, monitors, cameras, charger
 
 When the owner says they bought or own something, follow [`.claude/skills/benchlog-add-item/SKILL.md`](../.claude/skills/benchlog-add-item/SKILL.md). An agent can save by itself only through a running sync server, at `https://bencho.shahgul.com`.
 
+For drawings, folder stickers, tags, colours and on-screen text, follow [`.claude/skills/benchlog-design/SKILL.md`](../.claude/skills/benchlog-design/SKILL.md).
+
 ## Commands
 
 - `npm install` once, then `npm run dev` (http://localhost:5173)
@@ -21,13 +23,15 @@ Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run
 
 - `src/types.ts`: `Item` (with `spec`, `art`, `use`), `Draft`, `CATEGORIES`, `USES`
 - `src/kinds.ts`: one entry per drawing: label, board, width, category
-- `src/art/stickers.ts`: the drawings. The only copy.
+- `src/art/stickers.ts`: the drawings and the other phone and tablet bodies. The only copy.
+- `src/art/drawing.ts`: which drawing and kind an item hangs as
+- `src/folders.ts`, `src/components/KindFolder.tsx`: when a kind hangs as a folder, and its front
 - `src/item.ts`: `normalizeItem` and `normalizeData`, used on load and on import. Add new fields there so old data keeps working.
 - `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file). Nothing is written if the saved list cannot be read.
 - `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `auto.ts` (turning on and checking for changes), `SyncPanel.tsx`. IndexedDB stays the working copy.
 - `src/search.ts`: the deterministic answers behind Ask
 - `src/styles/`: `base.css` (tokens, boards, tags, long tags), then one file per area
-- `src/components/ui/`: `Select`, `DateField`, `Stepper` (shadcn / 21st.dev patterns in the tool-board look). `src/components/bits/`: React Bits sources (`CountUp`, `ClickSpark`)
+- `src/components/ui/`: `Select`, `DateField`, `Stepper` (shadcn / 21st.dev patterns in the tool-board look). `src/components/bits/`: React Bits sources (`CountUp`, `ClickSpark`, `Folder`)
 - `src/transition.ts`: the shared name that lets a drawing travel between pages
 - `src/pages/`: Board `/`, Recent `/recent`, Ask `/ask`, ItemFormPages `/items/new` and `/items/:id/edit`, ItemPage `/items/:id`, Places `/places`, Timeline `/timeline`, Backup `/backup`, NotFound. `/items` redirects to `/`.
 
