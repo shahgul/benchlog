@@ -45,6 +45,14 @@ export function createApi(fetcher: typeof fetch = (input, init) => fetch(input, 
         return 'none'
       }
     },
+    /** True only for a real answer, as in health. */
+    async signedIn(): Promise<boolean> {
+      try {
+        return ((await (await send('/api/session')).json()) as { ok?: unknown }).ok === true
+      } catch {
+        return false
+      }
+    },
     async login(password: string) {
       await send('/api/login', post({ password }))
     },

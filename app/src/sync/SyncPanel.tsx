@@ -10,7 +10,7 @@ const api = createApi()
 
 export default function SyncPanel() {
   const { data, sync } = useStore()
-  const { state, busy, error } = sync
+  const { state, busy, error, expired } = sync
   const on = isOn(state)
   const confirming = !state.signedOut && !state.signedInOnce
   const [server, setServer] = useState<'checking' | 'password' | 'proxy' | 'none'>('checking')
@@ -29,7 +29,7 @@ export default function SyncPanel() {
     return () => {
       stale = true
     }
-  }, [attempt, on])
+  }, [attempt, on, expired])
 
   useEffect(() => {
     let stale = false
@@ -61,6 +61,19 @@ export default function SyncPanel() {
       {server === 'proxy' ? 'Turn off sync' : 'Sign out'}
     </button>
   )
+  const passwordForm = (
+    <form onSubmit={submit}>
+      <label className="field note">
+        Password
+        <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+      </label>
+      <div className="actions">
+        <button type="submit" className="btn primary" disabled={signingIn}>
+          Sign in
+        </button>
+      </div>
+    </form>
+  )
   const count = `${data.items.length} ${data.items.length === 1 ? 'item' : 'items'}`
 
   return (
@@ -69,7 +82,7 @@ export default function SyncPanel() {
       <div>
         {on ? (
           <>
-            <p role="status">{busy ? 'Syncing…' : state.lastSynced ? `Last synced ${new Date(state.lastSynced).toLocaleString('en-IN')}.` : 'Not synced yet.'}</p>
+            <p role="status">{busy ? 'Syncing…' : state.lastSynced ? `Sync is automatic. Last synced ${new Date(state.lastSynced).toLocaleString('en-IN')}.` : 'Not synced yet.'}</p>
             {pending !== null && <p>{pending ? `${pending} ${pending === 1 ? 'change' : 'changes'} waiting to be sent.` : 'No changes waiting to be sent.'}</p>}
           </>
         ) : confirming ? (
@@ -91,12 +104,17 @@ export default function SyncPanel() {
         )}
 
         {on ? (
-          <div className="actions">
-            <button type="button" className="btn primary" disabled={busy} onClick={sync.syncNow}>
-              Sync now
-            </button>
-            {signOut}
-          </div>
+          <>
+            {expired && server === 'password' && passwordForm}
+            <div className="actions">
+              {expired && server !== 'password' && (
+                <button type="button" className="btn primary" onClick={() => location.reload()}>
+                  Reload to sign in
+                </button>
+              )}
+              {signOut}
+            </div>
+          </>
         ) : confirming ? (
           <div className="actions">
             <button
@@ -121,17 +139,7 @@ export default function SyncPanel() {
             </button>
           </div>
         ) : server === 'password' ? (
-          <form onSubmit={submit}>
-            <label className="field note">
-              Password
-              <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
-            </label>
-            <div className="actions">
-              <button type="submit" className="btn primary" disabled={signingIn}>
-                Sign in
-              </button>
-            </div>
-          </form>
+          passwordForm
         ) : (
           server === 'none' && (
             <div className="actions">

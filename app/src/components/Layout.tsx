@@ -153,7 +153,12 @@ export function Layout() {
         <Link to="/backup" viewTransition>
           Sync and backup
         </Link>
-        <span role="status">{sync.error && pathname !== '/backup' && 'Sync has a problem. Open Sync and backup to see it.'}</span>
+        <span role="status">
+          {pathname !== '/backup' &&
+            (sync.error
+              ? 'Sync has a problem. Open Sync and backup to see it.'
+              : !sync.state.signedOut && !sync.state.signedInOnce && 'Open Sync and backup to finish turning on sync.')}
+        </span>
       </footer>
     </>
   )
