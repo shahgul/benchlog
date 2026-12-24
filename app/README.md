@@ -76,4 +76,4 @@ Motion shows what changed: drawings drop onto the board and travel between pages
 
 ## Built with
 
-Vite, React and TypeScript, with plain CSS and Tailwind v4 (no preflight). `radix-ui` and `react-day-picker` for the dropdown and calendar, `motion` for movement, and two [React Bits](https://reactbits.dev) components in `src/components/bits/` (MIT + Commons Clause).
+Vite, React and TypeScript, with plain CSS and Tailwind v4 (no preflight). `radix-ui` and `react-day-picker` for the dropdown and calendar, `motion` for movement, and three [React Bits](https://reactbits.dev) components in `src/components/bits/` (MIT + Commons Clause).

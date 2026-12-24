@@ -1,0 +1,68 @@
+---
+name: benchlog-design
+description: Use when drawing or changing anything seen in Bencho (benchlog) - item drawings, device bodies, folder stickers, tags, board colours, on-screen text - or when checking that a UI change looks right.
+---
+
+# Bencho design: drawings, stickers and words
+
+The look is a tool board: things hang as drawings on painted enamel boards with peg holes, each with a paper tag. Read the code before changing it; this file says what the code cannot.
+
+## Drawings
+
+All drawings are in [`app/src/art/stickers.ts`](../../../app/src/art/stickers.ts), the only copy. An entry is `key: [width, height, () => svgString]`, built from its helpers (`r`, `c`, `p`, `flat`, `tube`, `rep`) and palette letters.
+
+- Flat paint, one dark ink outline (`#29233a`, 2.5), round joins, front or three-quarter view, chunky and friendly. 3 to 4 palette colours.
+- No gradients, shadows, `<text>`, `<image>`, links, brand logos or copied product art.
+- About 100 units wide for a small thing, 150 for medium, 210 for large. Board span 2, 3 or 4 columns to match.
+- Behind each drawing hangs its own solid silhouette (`.sil`). It must still read as that object. Cables use the `tube` helper so the silhouette can widen them.
+- The body colour must stand out on its board.
+
+**Two different things must differ in outline and in what is drawn, not only in colour.** The owner rejected a TV that looked like a monitor. The monitor is a neck and base with a code window; the TV is wide, on two splayed feet, with a play button.
+
+### A new kind, or another body for a kind
+
+- **New kind** (a thing that is not any existing one): add it to `ART`, give it a kind in `app/src/kinds.ts`, and add the key to `ART_KEYS` in `app/src/sync/protocol.ts` (a test compares them). A new category also goes in `CATEGORIES`, `CATEGORY_NAMES` and `CATEGORY_COLOR`. The server must be deployed before it can save the new key.
+- **Another make of an existing kind** (phones, tablets): add it to `VARIANTS`, same size as the kind, and pick it in `app/src/art/drawing.ts` from brand, name or model. It is never stored, so saved items change at once. Tell makes apart by camera layout, shape and colour, not logos.
+
+## Folders and their stickers
+
+Three or more of a kind hang as one folder, at most four papers each, shared evenly (`app/src/folders.ts`). `box` never folders. Four is the most that stays readable on a phone.
+
+The folder front (`app/src/components/KindFolder.tsx`) carries up to three of its own drawings as die-cut stickers:
+
+- Cut edge follows the drawing's shape: ink (8) under cream `#fff1cc` (5).
+- Tilted, slightly overlapping, with a few small sparkles.
+- Tall or square drawings sit in a row; wide ones (lenses) two above one.
+- **No circle or white panel behind them.** The owner rejected it, and asked for the front to be artful, not blank.
+
+## Colour and type
+
+Tokens are in `app/src/styles/base.css`.
+
+| Board | Paint | Outline and holes |
+| --- | --- | --- |
+| Computers | `#efc863` | `#cd9f31` |
+| Screens and desk | `#a5c9d8` | `#74a2b5` |
+| PC parts | `#9cc2a4` | `#6c9b77` |
+| Cameras and audio | `#efb09c` | `#cf8269` |
+| Power and cables | `#cfc0dc` | `#a18cb5` |
+
+Ink `#29233a`, paper `#fffdf8`, wall `#f3f0ec`. Dark mode dims wall and boards; tags and paper keep dark ink. Headings are Bricolage Grotesque, text is Onest.
+
+## Words
+
+**Tags** show the name and the main spec, nothing else: no price, date or warranty. A tag fits its text and never stretches to match its neighbours.
+
+- **Name:** what the owner would call it, about 24 characters. Drop the shop's marketing: "Surge 3-in-1 Braided Cable", not the full listing title. Keep what tells two units apart.
+- **Spec:** the one thing that tells it apart, about 18 characters: `2 TB NVMe`, `27 in, 4K`, `100 W GaN`.
+- Fill in `brand`: the phone and tablet bodies are picked from it.
+
+**On screen:** sentence case, plain verbs, active voice. A button says what it does. An error says what went wrong and how to fix it. Colour is never the only signal.
+
+## Check before calling it done
+
+1. `npm test`, `npm run build` and `npm run lint` in `app/`; `npm test` in `server/` if the protocol changed.
+2. Run the app with several items of the kinds you touched, including long names and two or more alike.
+3. Look at it at 390 px and at a wide desktop, light and dark. Open a folder at both: nothing may run off the screen.
+4. Motion responds to a user action and respects `prefers-reduced-motion`.
+5. Show the owner a new or changed drawing before it ships.

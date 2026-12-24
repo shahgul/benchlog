@@ -23,10 +23,10 @@ Check which variables are set, without printing either value.
 - If an add times out, search before retrying. Never put the token in a command, file or reply.
 - A new drawing shows only after the app and server are deployed with it. Until then use `box` and say so.
 
-**Otherwise** (or if the server cannot be reached) use one of these and say which. Items then live only in the owner's browser (IndexedDB, key `benchlog-v1`, shape `{ items, nextTag }`), and Backup > Import **replaces the whole list**.
+**Otherwise** (or if the server cannot be reached) use one of these and say which. These go through the owner's browser, which keeps the list in IndexedDB (key `benchlog-v1`, shape `{ items, nextTag }`) and syncs it by itself once signed in. Backup > Import **replaces the whole list**.
 
 - **Hand over (default):** give the owner the filled fields to type into Add item.
-- **Backup round trip:** only if the owner asks. They export a fresh JSON backup and give it to you. Append the item, add 1 to `nextTag`, change nothing else, and return the file. Warn them that import replaces the list, so they must not add or edit anything between export and import. Keep their export as the undo copy. The file holds serials and invoices: never commit or upload it.
+- **Backup round trip:** only if the owner asks. They export a fresh JSON backup and give it to you. Append the item, add 1 to `nextTag`, change nothing else, and return the file. Warn them that import replaces the list and turns sync off in that browser, so they must not add or edit anything between export and import. Keep their export as the undo copy. The file holds serials and invoices: never commit or upload it.
 
 ## Fields
 
@@ -69,24 +69,12 @@ On the owner's PC `BENCHLOG_AGENT_TOKEN` is a user environment variable and `BEN
 
 ## The drawing ("sticker")
 
-Drawings and the kit that draws them are in [`app/src/art/stickers.ts`](../../../app/src/art/stickers.ts). Reuse a drawing for the same kind of thing. Draw a new one only for a new kind: add it to `ART` there and give it a kind in `app/src/kinds.ts`.
+Reuse the drawing for the same kind of thing: the keys are in [`app/src/kinds.ts`](../../../app/src/kinds.ts), and `box` is for anything else. A TV is `tv` (category `TV`), never `monitor`. Phones and tablets get a body by brand or name, so fill in `brand`.
 
-Style: flat paint, one dark ink outline (2.5), round joins, front or three-quarter view, chunky and friendly. No gradients, shadows, text, brand logos or copied product art. 3 to 4 colours from the palette.
-
-Board colour by group: computers `#efc863`, screens and desk `#a5c9d8`, PC parts `#9cc2a4`, cameras and audio `#efb09c`, power and cables `#cfc0dc`. The body colour should stand out on its group's board.
-
-Size: an entry is `[width, height, () => svgString]`, about 100 units wide for a small item, 150 for medium, 210 for large. Board span: 2, 3 or 4 columns to match.
-
-Keys so far: `laptop`, `phone`, `tablet`, `server`, `monitor`, `tv`, `webcam`, `keyboard`, `mouse`, `gpu`, `cpu`, `motherboard`, `cooler`, `ram`, `ssd`, `psu`, `hdd`, `camera`, `lens`, `headphones`, `mic`, `earbuds`, `speaker`, `ups`, `usbcable`, `dpcable`, `charger`, `powerbank`, and `box` for anything else.
-
-The app draws each one twice: the drawing, and behind it a solid silhouette as the painted outline (`.sil` in `app/src/styles/base.css`). Cables use `class="cable"` (the `tube` helper) so the silhouette can widen them.
+To draw something new, or to change how anything looks or reads, use [`benchlog-design`](../benchlog-design/SKILL.md). It also has the rules for tag names and specs.
 
 ## Checks before you hand over
 
 - The record has every field above (the script route omits those listed there), with no invented values.
 - Name and spec fit a narrow tag (two short lines each at most).
-- The drawing has one outline colour, stays inside its width and height, and has no `<script>`, `<image>`, `<text>`, links or external references.
-- Its solid silhouette (all fills and strokes one colour) still reads as that object, because the board shows that outline behind it.
 - For a backup round trip: the JSON parses, the item count went up by exactly 1, and every other item is unchanged.
-
-A TV is `tv` (category `TV`), never `monitor`. Phones and tablets get a different body by brand or name (`app/src/art/drawing.ts`), so fill in `brand`.
