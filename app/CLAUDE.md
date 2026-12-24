@@ -67,6 +67,7 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - Two or more of a kind (three for laptops, tablets and screens) hang as one folder (React Bits `Folder`, `components/bits/`), one folder per kind (`folders.ts`); up to four fan out, more open as a list.
 - TVs and monitors are different kinds with different drawings. Phones and tablets differ by make (`art/drawing.ts`, never stored).
 - Tags fit their text; they do not stretch to their neighbours.
+- Filtering the board hides what does not match, and shows a "Showing …, Clear" chip. Filters that match nothing have no button. No faded outlines and no explanatory sentence.
 - The owner mostly uses a phone. There the board is three across with drawings at one height, and a folder opens as a bottom sheet (`FolderSheet.tsx`); wide screens fan the papers out.
 
 ## Gotchas already hit

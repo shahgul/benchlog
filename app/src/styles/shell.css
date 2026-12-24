@@ -31,7 +31,12 @@ main:focus { outline: none }
 .pick button { position: relative; min-height: 44px; padding: 0 15px; border: 0; border-radius: 9px; background: transparent; font-size: 16px; display: flex; align-items: center; gap: 8px; transition: color 0.2s }
 .pick button[aria-pressed='true'] { color: #fff; font-weight: 700 }
 .pick .pill { position: absolute; inset: 0; z-index: -1; border-radius: 9px; background: #29233a }
-.said { min-height: 26px; color: var(--soft); margin-bottom: 12px }
+.said { margin-bottom: 14px }
+/* what the board is narrowed to, and the way back */
+.showing { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; max-width: 100%; padding: 4px 4px 4px 14px; border: 2.5px solid #29233a; border-radius: 12px; background: #efc863; color: #29233a; animation: said-in 0.2s ease-out }
+.showing button { min-height: 40px; padding: 0 12px; border: 0; border-radius: 8px; background: #29233a; color: #fff; font-weight: 700 }
+@keyframes said-in { from { opacity: 0; transform: translateY(-6px) } }
+@media (prefers-reduced-motion: reduce) { .showing { animation: none } }
 
 /* boards: they share each line by how much hangs on them, edge to edge */
 .boards { display: flex; flex-wrap: wrap; gap: 18px }
@@ -45,8 +50,6 @@ main:focus { outline: none }
 .w4 { grid-column: span 4 }
 @media (hover: hover) { .thing:hover .live { transform: translate(-5px, -9px) rotate(-1.5deg) } }
 .thing:active .live { transform: translate(-5px, -9px) rotate(-1.5deg) }
-.thing.off .live { opacity: 0; transform: translateY(-26px) }
-.thing.off .tag { visibility: hidden }
 /* lent out: the empty hook, only the painted outline and the tag */
 .thing.away .live { visibility: hidden }
 .gone summary { min-height: 44px; width: fit-content; cursor: pointer; font-weight: 700 }
@@ -58,7 +61,6 @@ main:focus { outline: none }
 .pocket .folder-root { align-self: end }
 .pocket .folder-tab-text { visibility: hidden }
 .pocket.open { position: relative; z-index: 3 }
-.hang li.pocket.off { opacity: 0; visibility: hidden }
 @media (max-width: 759px) { .hang li.pocket { grid-column: 1 / -1 } }
 /* the front carries die-cut stickers of what is inside */
 .hang li.pocket .folder-face-outer { border: 2.5px solid #29233a; background: var(--front) center / contain no-repeat, var(--folder-base) }
