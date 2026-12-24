@@ -1,15 +1,15 @@
-import { artMarkup, artSize, type ArtKey } from '../art/stickers'
+import { artMarkup, artSize, type DrawingKey } from '../art/stickers'
 import type { Item } from '../types'
 import type { CSSProperties } from 'react'
 import { travels } from '../transition'
 
-export function Sticker({ art, className, style }: { art: ArtKey; className?: string; style?: CSSProperties }) {
+export function Sticker({ art, className, style }: { art: DrawingKey; className?: string; style?: CSSProperties }) {
   const [w, h] = artSize(art)
   return <svg className={className} style={style} viewBox={`0 0 ${w} ${h}`} aria-hidden="true" dangerouslySetInnerHTML={{ __html: artMarkup(art) }} />
 }
 
 /** A drawing hanging in front of its painted outline. */
-export function Hung({ art, id }: { art: ArtKey; id?: string }) {
+export function Hung({ art, id }: { art: DrawingKey; id?: string }) {
   return (
     <span className="art" style={id ? travels(id) : undefined}>
       <Sticker art={art} className="sil" />

@@ -1,3 +1,4 @@
+import { kindKey } from './art/drawing'
 // Deterministic answers about the owner's things. Pure: items and today in, data out.
 import type { ArtKey } from './art/stickers'
 import { day, money } from './format'
@@ -36,6 +37,7 @@ const WORDS: Partial<Record<ArtKey, string>> = {
   tablet: 'slate ereader',
   server: 'mini pc computer home server nas',
   monitor: 'screen display',
+  tv: 'television screen',
   webcam: 'camera video',
   gpu: 'gpu video card graphics',
   cpu: 'cpu chip',
@@ -96,11 +98,11 @@ function match(items: Item[], keys: string[]) {
   const seen = new Set<string>()
   const found: { item: Item; hit: number; score: number }[] = []
   for (const item of items) {
-    const k = KINDS[item.art]
+    const k = KINDS[kindKey(item)]
     const fields = (
       [
         [item.art === 'box' ? '' : k.label, 10],
-        [`${WORDS[item.art] ?? ''} ${item.category}`, 8],
+        [`${WORDS[kindKey(item)] ?? ''} ${item.category}`, 8],
         [`${item.name} ${item.brand}`, 7],
         [item.spec, 6],
         [`${item.model} ${item.serial}`, 5],
@@ -198,7 +200,7 @@ function say(i: Item, intent: Intent, words: string[], today: Date): [string, st
       return [i.serial ? `${i.serial}.` : 'Serial not recorded.', i.model ? `Model ${i.model}.` : 'Model not recorded.']
     case 'warranty': {
       const w = warrantyOf(i, today)
-      const detail = `${KINDS[i.art].label}: ${i.name}`
+      const detail = `${KINDS[kindKey(i)].label}: ${i.name}`
       if (!i.warrantyMonths) return ['No warranty is recorded for it.', detail]
       if (!w.end) return [`It has a ${i.warrantyMonths} month warranty, but the purchase date is not recorded, so the end date is unknown.`, detail]
       const askedExpired = words.includes('expired')
@@ -231,7 +233,7 @@ export function answer(q: string, items: Item[], today: Date): Answer {
   }
 
   if (words.some((x) => /^parts?$/.test(x))) {
-    const parts = items.filter((i) => KINDS[i.art].group === 'parts' || i.category === 'PC part')
+    const parts = items.filter((i) => KINDS[kindKey(i)].group === 'parts' || i.category === 'PC part')
     return parts.length ? list('Your PC parts', parts) : nothing('No PC parts on the board')
   }
 

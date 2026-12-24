@@ -1,3 +1,4 @@
+import { drawing, kindKey } from '../art/drawing'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom'
 import { ItemRow } from '../components/ItemRow'
@@ -73,7 +74,7 @@ function Result({ result, today }: { result: Answer; today: Date }) {
       )
     case 'one': {
       const { item } = result
-      const k = KINDS[item.art]
+      const k = KINDS[kindKey(item)]
       return (
         <>
           <div className={`answer b-${k.group}`}>
@@ -85,7 +86,7 @@ function Result({ result, today }: { result: Answer; today: Date }) {
               </div>
             </div>
             <Link className="holes" to={`/items/${item.id}`} viewTransition aria-label={`Open ${k.label}, ${item.name}`}>
-              <Hung art={item.art} id={item.id} />
+              <Hung art={drawing(item)} id={item.id} />
               <Tag item={item} />
             </Link>
           </div>

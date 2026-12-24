@@ -1,3 +1,4 @@
+import { drawing, kindKey } from '../art/drawing'
 import type { CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import { artSize } from '../art/stickers'
@@ -76,9 +77,9 @@ export default function Places() {
               {place.items.map((item) => (
                 <li key={item.id}>
                   <Link className="thing" to={`/items/${item.id}`} viewTransition>
-                    <span className="sr">{KINDS[item.art].label}: </span>
-                    <span className="hold" style={{ '--w': artSize(item.art)[0] } as CSSProperties}>
-                      <Hung art={item.art} id={item.id} />
+                    <span className="sr">{KINDS[kindKey(item)].label}: </span>
+                    <span className="hold" style={{ '--w': artSize(drawing(item))[0] } as CSSProperties}>
+                      <Hung art={drawing(item)} id={item.id} />
                     </span>
                     <Tag item={item} />
                   </Link>

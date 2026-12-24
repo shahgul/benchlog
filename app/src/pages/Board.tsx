@@ -1,3 +1,4 @@
+import { drawing, kindKey } from '../art/drawing'
 import { motion } from 'motion/react'
 import { useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
@@ -8,6 +9,8 @@ import { usePageTitle } from '../hooks'
 import { GROUPS, KINDS } from '../kinds'
 import { sampleItems } from '../sample'
 import { useStore } from '../store'
+import { KindFolder } from '../components/KindFolder'
+import { hangings } from '../folders'
 import { USES, type Item, type Use } from '../types'
 
 type Filter = Use | 'all'
@@ -20,7 +23,7 @@ let arrived = false
 const things = (n: number) => `${n} ${n === 1 ? 'thing' : 'things'}`
 
 /** "mini server" mid-sentence, while "SSD" and "USB-C cable" keep their capitals. */
-const called = (i: Item) => (i.art === 'box' ? i.name : KINDS[i.art].label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))
+const called = (i: Item) => (i.art === 'box' ? i.name : KINDS[kindKey(i)].label.replace(/^[A-Z](?=[a-z])/, (c) => c.toLowerCase()))
 
 export default function Board() {
   usePageTitle('The board')
@@ -96,10 +99,11 @@ export default function Board() {
       </p>
       <div className={`boards${arrive ? ' arrive' : ''}`}>
         {GROUPS.map(([group, title]) => {
-          const hanging = items.filter((i) => KINDS[i.art].group === group)
+          const hanging = items.filter((i) => KINDS[kindKey(i)].group === group)
           if (!hanging.length) return null
           // a board takes width in proportion to what hangs on it
-          const columns = hanging.reduce((n, i) => n + KINDS[i.art].span, 0)
+          const pegs = hangings(hanging)
+          const columns = pegs.reduce((n, h) => n + (h.folder ? 4 : KINDS[h.kind].span), 0)
           return (
             <section key={group} className={`board b-${group}`} style={{ '--n': columns } as CSSProperties} aria-labelledby={`g-${group}`}>
               <header>
@@ -107,15 +111,23 @@ export default function Board() {
                 <span className="num">{things(hanging.length)}</span>
               </header>
               <ul className="hang holes">
-                {hanging.map((i, n) => (
-                  <li key={i.id}>
-                    <Link className={`thing w${KINDS[i.art].span}${shows(i) ? '' : ' off'}`} to={`/items/${i.id}`} inert={!shows(i)} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
-                      <span className="sr">{KINDS[i.art].label}: </span>
-                      <Hung art={i.art} id={i.id} />
-                      <Tag item={i} />
-                    </Link>
-                  </li>
-                ))}
+                {pegs.map((h, n) => {
+                  const [i] = h.items
+                  if (h.folder) {
+                    // a filtered board keeps only the matching papers in the folder
+                    const kept = h.items.filter(shows)
+                    return <KindFolder key={`${h.kind}-${h.part}-${filter}`} hanging={kept.length ? { ...h, items: kept } : h} off={!kept.length} />
+                  }
+                  return (
+                    <li key={i.id}>
+                      <Link className={`thing w${KINDS[h.kind].span}${shows(i) ? '' : ' off'}`} to={`/items/${i.id}`} inert={!shows(i)} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
+                        <span className="sr">{KINDS[h.kind].label}: </span>
+                        <Hung art={drawing(i)} id={i.id} />
+                        <Tag item={i} />
+                      </Link>
+                    </li>
+                  )
+                })}
               </ul>
             </section>
           )

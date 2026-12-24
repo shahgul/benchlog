@@ -1,3 +1,4 @@
+import { drawing, kindKey } from '../art/drawing'
 import { useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { isArtKey } from '../art/stickers'
 import { KINDS } from '../kinds'
@@ -236,8 +237,8 @@ export function ItemForm({ initial, seed, title, onSave, onCancel, allowAgain }:
           </div>
         </form>
 
-        <div className={`peg holes b-${KINDS[d.art].group}`} role="group" aria-label="Preview on the board">
-          <Hung art={d.art} />
+        <div className={`peg holes b-${KINDS[kindKey(d)].group}`} role="group" aria-label="Preview on the board">
+          <Hung art={drawing(d)} />
           <Tag item={preview} />
         </div>
       </div>

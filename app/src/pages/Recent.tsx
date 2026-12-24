@@ -1,3 +1,4 @@
+import { drawing, kindKey } from '../art/drawing'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ItemRow } from '../components/ItemRow'
@@ -67,12 +68,12 @@ export default function Recent() {
           </div>
           <ul className="bench">
             {bought.map((i) => {
-              const k = KINDS[i.art]
+              const k = KINDS[kindKey(i)]
               return (
                 <li key={i.id}>
                   <Link to={`/items/${i.id}`} viewTransition>
                     <span className={`stand b-${k.group}`}>
-                      <Sticker art={i.art} style={travels(i.id)} />
+                      <Sticker art={drawing(i)} style={travels(i.id)} />
                     </span>
                     <span className="cap">
                       <b>{k.label}</b>

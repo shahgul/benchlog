@@ -54,6 +54,12 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 - The matching sign-in page is the `bencho` theme in `shahgul-infrastructure` `compose/tinyauth/ui/`.
 - Merged to `main` on 2026-12-24.
 
+## Owner decision, 2026-12-24: folders and drawings
+
+- Three or more of a kind hang as one folder (React Bits `Folder`, `components/bits/`), up to four papers each (`folders.ts`).
+- TVs and monitors are different kinds with different drawings. Phones and tablets differ by make (`art/drawing.ts`, never stored).
+- Tags fit their text; they do not stretch to their neighbours.
+
 ## Gotchas already hit
 
 - `useEffect` callbacks must not return a value: use a block body, not an arrow expression.

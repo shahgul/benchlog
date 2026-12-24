@@ -70,10 +70,10 @@ h1:focus { outline: none }
 .holes { background-image: radial-gradient(circle, var(--s) 2.3px, transparent 2.9px); background-size: 18px 18px }
 
 /* the swing tag */
-.tag { position: relative; z-index: 1; display: flex; flex-direction: column; justify-self: center; width: 100%; max-width: 170px; margin-top: 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 9px 9px 4px 4px; font-size: 14px; line-height: 1.25 }
+.tag { position: relative; z-index: 1; display: flex; flex-direction: column; align-self: start; justify-self: center; width: fit-content; min-width: min(100%, 96px); max-width: min(100%, 176px); margin-top: 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 9px 9px 4px 4px; font-size: 14px; line-height: 1.25 }
 .tag::before { content: ''; position: absolute; left: 12px; bottom: calc(100% - 1px); width: 2px; height: 15px; background: var(--ink); transform: rotate(9deg); transform-origin: bottom }
 .spec { padding: 4px 7px; border-radius: 6px 6px 0 0; border-bottom: 2px solid var(--ink); background: var(--b); font-weight: 700; font-size: 13px; line-height: 1.25 }
-.tag b, .spec { overflow-wrap: anywhere }
+.tag b, .spec { overflow-wrap: break-word; text-wrap: balance; min-width: 0 }
 .tag b { display: block }
 .tag .txt { display: block; padding: 5px 7px 7px }
 

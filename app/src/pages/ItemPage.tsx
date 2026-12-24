@@ -1,3 +1,4 @@
+import { drawing, kindKey } from '../art/drawing'
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { artSize } from '../art/stickers'
@@ -57,7 +58,7 @@ function Details({ item }: { item: Item }) {
     if (fresh) spark.current?.spark()
   }, [fresh])
 
-  const kind = KINDS[item.art]
+  const kind = KINDS[kindKey(item)]
   // "SSD" and "UPS" keep their capitals inside a sentence
   const noun = item.art === 'box' ? 'item' : /^.[A-Z]/.test(kind.label) ? kind.label : kind.label.toLowerCase()
   const images = item.attachments.filter((a) => a.type.startsWith('image/'))
@@ -91,9 +92,9 @@ function Details({ item }: { item: Item }) {
         <span aria-hidden="true">←</span> Back to the board
       </Link>
       <div className={`item b-${kind.group}`}>
-        <div className="hero holes" style={{ '--w': artSize(item.art)[0] } as CSSProperties}>
+        <div className="hero holes" style={{ '--w': artSize(drawing(item))[0] } as CSSProperties}>
           <ClickSpark ref={spark} className="spark" style={{ height: 'auto' }} sparkColor={['#29233a', '#fffdf8', '#c8452a']} sparkCount={16} sparkRadius={130} sparkSize={20} sparkWidth={4} duration={800}>
-            <Hung art={item.art} id={item.id} />
+            <Hung art={drawing(item)} id={item.id} />
           </ClickSpark>
         </div>
         <div className="about">

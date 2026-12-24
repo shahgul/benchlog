@@ -15,7 +15,8 @@ laptop:[210,136,()=>r(30,5,150,100,8,D)+r(38,13,134,82,3,A)+flat('M39 74L104 14h
 phone:[100,150,()=>r(22,4,56,140,11,O)+r(28,10,44,128,6,'#f8e6c9')+c(50,18,2,K)+r(34,34,32,24,4,Y)+rep(6,i=>r(34+i%3*12,68+(i/3|0)*13,8,8,2,[G,B,O,A,Y,N][i]))+p('M42 130h16')],
 tablet:[150,118,()=>r(5,6,140,106,10,D)+r(15,15,120,88,3,W)+p('M30 78q14-46 30-14t24-8 16-20')+c(108,40,9,Y)+p('M30 90h50')],
 server:[150,104,()=>r(24,84,18,12,3,D)+r(108,84,18,12,3,D)+r(8,16,134,72,14,W)+p('M8 42h134')+rep(7,i=>p(`M${33+i*14} 25v8`))+c(28,64,8,G)+r(50,58,17,12,2,B)+r(74,58,17,12,2,B)+r(98,60,14,8,4,K)+c(126,64,2.5,O)],
-monitor:[210,160,()=>r(97,118,16,26,0,S)+p('M64 154q0-12 12-12h58q12 0 12 12z',S)+r(5,4,200,118,8,D)+r(13,12,184,100,3,N)+c(154,40,14,Y)+p('M13 112V84l36-34 36 36 22-20 46 46z',G)+p('M107 66l26-20 64 50v16h-44z','#5fae8a')],
+monitor:[210,160,()=>r(99,118,12,30,0,S)+r(68,146,74,10,4,S)+r(4,6,202,114,6,D)+r(11,13,188,100,2,'#2f3450')+r(18,20,34,86,2,M)+r(62,26,68,7,3,Y)+r(62,41,112,7,3,A)+r(76,56,58,7,3,'#6fc29a')+r(76,71,94,7,3,O)+r(62,86,46,7,3,A)],
+tv:[210,134,()=>p('M46 112l-18 18h22l10-18z',S)+p('M164 112l18 18h-22l-10-18z',S)+r(2,6,206,108,3,D)+r(8,12,194,96,1,B)+flat('M8 108V84q50-26 100-6t94-12v42z','#3d6aa8')+c(105,56,23,W)+p('M97 43l22 13-22 13z',O)],
 webcam:[100,86,()=>p('M36 46h28l7 20H29z',S)+r(20,64,60,14,5,D)+r(8,8,84,42,21,D)+c(50,29,15,W)+c(50,29,8,B)+c(47,26,1.5,W)+c(78,29,2.5,O)],
 keyboard:[210,88,()=>r(4,8,202,74,9,W)+rep(3,j=>rep(12,i=>r(13+i*15.6,16+j*15.6,12,12,2.5,j==0&&i==0?O:j==2&&i==11?Y:i>10||i==0?S:'#eee8f3')))+r(13,62.8,28,12,2.5,S)+r(45,62.8,90,12,2.5,A)+r(139,62.8,28,12,2.5,S)+r(172,62.8,12,12,2.5,S)+r(187,62.8,12,12,2.5,S)],
 mouse:[100,112,()=>r(20,6,60,100,30,Y)+p('M50 6v42M20 48q30 12 60 0')+r(45,18,10,20,5,O)],
@@ -40,12 +41,23 @@ charger:[100,100,()=>r(30,5,8,22,2,S)+r(62,5,8,22,2,S)+r(16,22,68,72,14,W)+r(34,
 box:[100,96,()=>p('M12 32l38-18 38 18-38 18z',Y)+p('M12 32v40l38 18V50z',O)+p('M88 32v40L50 90V50z','#c94f2d')+p('M31 23l38 18v14')],
 powerbank:[100,136,()=>r(36,2,28,12,3,S)+r(18,9,64,122,12,B)+p('M54 38L36 70h13l-4 26 19-34H51z',Y)+rep(4,i=>c(35+i*10,117,2.800,i<3?W:B))]
 }) satisfies Record<string,[number,number,()=>string]>;
+/** Other bodies for a kind, picked from the brand and name (see drawing.ts). Never stored; same size as the kind. */
+const VARIANTS={
+'phone-apple':[100,150,()=>r(18,4,64,140,14,'#7d8fb0')+r(24,11,37,38,10,'#5f7093')+c(34,22,7,K)+c(34,38,7,K)+c(51,30,7,K)+c(52,17,2.500,Y)],
+'phone-pixel':[100,150,()=>r(20,4,60,140,14,'#a9dac9')+r(13,23,74,23,10,D)+c(32,34.500,7,K)+c(51,34.500,7,K)+c(72,34.500,3,Y)],
+'phone-samsung':[100,150,()=>r(22,3,56,144,6,'#cfc0dc')+c(37,18,7,K)+c(37,36,7,K)+c(37,54,7,K)+c(53,18,3,Y)+p('M62 147v-7')],
+'tablet-apple':[150,118,()=>r(30,2,84,9,4.500,W)+p('M114 2l10 4.500-10 4.500z',D)+r(8,15,134,100,12,S)+r(16,23,118,84,4,A)+rep(8,i=>r(27+i%4*26,36+(i/4|0)*26,18,18,5,[W,Y,O,G,B,W,N,Y][i]))+r(45,90,60,11,5,W)],
+'tablet-gaming':[150,118,()=>r(3,20,144,82,14,D)+r(21,28,108,66,3,'#4a3f6b')+p('M82 36L56 66h17l-6 22 28-34H77z',Y)+r(9,40,6,42,3,O)+r(135,40,6,42,3,O)]
+} satisfies Record<string,[number,number,()=>string]>;
+
 export type ArtKey = keyof typeof ART
+export type DrawingKey = ArtKey | keyof typeof VARIANTS
+const ALL: Record<DrawingKey,[number,number,()=>string]> = { ...ART, ...VARIANTS }
 
 export const isArtKey = (k: unknown): k is ArtKey => typeof k === 'string' && Object.hasOwn(ART, k)
 
-export const artSize = (k: ArtKey): [number, number] => [ART[k][0], ART[k][1]]
+export const artSize = (k: DrawingKey): [number, number] => [ALL[k][0], ALL[k][1]]
 
 /** The inside of the drawing's <svg>. Built only from the constants above, never from user data. */
-export const artMarkup = (k: ArtKey) =>
-  `<g stroke="${K}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${ART[k][2]()}</g>`
+export const artMarkup = (k: DrawingKey) =>
+  `<g stroke="${K}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">${ALL[k][2]()}</g>`

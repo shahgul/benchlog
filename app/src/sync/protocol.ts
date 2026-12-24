@@ -1,11 +1,11 @@
 // The wire contract between the app, the server and agents. Both sides import this
 // file (Node strips the types), so it must not import anything.
 
-export const CATEGORY_NAMES = ['Laptop', 'Tablet', 'Phone', 'Monitor', 'Camera', 'Audio', 'Storage', 'Charger', 'Cable', 'PC part', 'Other'] as const
+export const CATEGORY_NAMES = ['Laptop', 'Tablet', 'Phone', 'Monitor', 'TV', 'Camera', 'Audio', 'Storage', 'Charger', 'Cable', 'PC part', 'Other'] as const
 export const USE_NAMES = ['use', 'carry', 'store', 'build'] as const
 /** Keys of the drawings. A test keeps this equal to ART in art/stickers.ts. */
 export const ART_KEYS = [
-  'laptop', 'phone', 'tablet', 'server', 'monitor', 'webcam', 'keyboard', 'mouse', 'gpu', 'cpu', 'motherboard', 'cooler', 'ram', 'ssd',
+  'laptop', 'phone', 'tablet', 'server', 'monitor', 'tv', 'webcam', 'keyboard', 'mouse', 'gpu', 'cpu', 'motherboard', 'cooler', 'ram', 'ssd',
   'psu', 'hdd', 'camera', 'lens', 'headphones', 'mic', 'earbuds', 'speaker', 'ups', 'usbcable', 'dpcable', 'charger', 'powerbank', 'box',
 ] as const
 
