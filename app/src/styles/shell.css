@@ -76,10 +76,10 @@ main:focus { outline: none }
 
 /* a folder of three or more of a kind, hung where a drawing would be */
 /* it takes the same two rows as a drawing and its tag, so both line up with their neighbours */
-.hang li.pocket { grid-column: span 5; grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; justify-items: center; min-width: 0; padding-bottom: 24px; transition: opacity 0.2s }
+.hang li.pocket { grid-column: span 5; grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; justify-items: center; min-width: 0; padding-bottom: 24px; transition: opacity 0.2s, translate 0.25s ease-out }
 .pocket .folder-root { align-self: end }
 .pocket .folder-tab-text { visibility: hidden }
-.pocket.open { position: relative; z-index: 3 }
+.pocket.open { position: relative; z-index: 3; translate: var(--nudge, 0) }
 @media (max-width: 759px) { .hang li.pocket { grid-column: 1 / -1 } }
 /* the front carries die-cut stickers of what is inside */
 .hang li.pocket .folder-face-outer { border: 2.5px solid #29233a; background: var(--front) center / contain no-repeat, var(--folder-base) }

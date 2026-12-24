@@ -2,7 +2,7 @@ import { kindKey } from './art/drawing'
 import type { ArtKey } from './art/stickers'
 import type { Item } from './types'
 
-/** Two of a kind share a folder. Up to four fan out as papers; a fuller folder opens as a list. */
+/** Two of a kind share a folder. Up to four fan out as papers; a fuller folder unfolds onto its board. */
 export const FOLDER_FROM = 2
 export const FOLDER_FAN = 4
 export const fansOut = (count: number) => count <= FOLDER_FAN

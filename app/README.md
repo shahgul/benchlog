@@ -6,7 +6,7 @@ A catalogue of everything you own: laptops, phones, PC parts, cameras, chargers,
 
 | Route | What it does |
 | --- | --- |
-| `/` | The board: every item by group, filtered by how you use it and who has it, with a "Showing …" chip beside the filters; two or more of a kind share a folder (three for laptops, tablets and screens). Three across on a phone, where a folder opens as a sheet |
+| `/` | The board: every item by group, filtered by how you use it and who has it, with a "Showing …" chip beside the filters; two or more of a kind share a folder (three for laptops, tablets and screens). A folder of up to four fans out on a wide screen; otherwise it unfolds onto its board. Hold a drawing to swing it, move it or take a quick look. Three across on a phone |
 | `/recent` | Purchases by year, with spend by month (the chart sits to the right on wide screens) |
 | `/ask` | Search that answers: where something is, what it cost, whether it is covered (also `Ctrl+K` or `/`) |
 | `/items/new` | Type what you bought and the drawing follows, with one-tap answers; "Save and add another" for a batch |

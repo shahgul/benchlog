@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react'
+import { useRef, useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { drawing } from '../art/drawing'
 import { artMarkup, artSize, type DrawingKey } from '../art/stickers'
@@ -53,15 +53,30 @@ function front(arts: DrawingKey[]) {
 }
 
 /** Papers fan out only where there is room and they stay readable. Otherwise the board unfolds them. */
+/** How far fanned papers reach to each side of their folder. */
+const REACH = 240
+
 export function KindFolder({ hanging, row, unfolded, onUnfold }: { hanging: Hanging; row: string; unfolded: boolean; onUnfold: () => void }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
   const wide = useWide()
+  const pocket = useRef<HTMLLIElement>(null)
+  // how far a folder near an edge steps inwards, so its papers stay on the screen
+  const [nudge, setNudge] = useState(0)
   const { kind, items } = hanging
   const title = plural(kind, KINDS[kind].label)
   const fans = wide && fansOut(items.length)
+  const fan = (next: boolean) => {
+    // only when opening: the box already includes the step once it is open
+    if (next && !open && pocket.current) {
+      const box = pocket.current.getBoundingClientRect()
+      const centre = box.left + box.width / 2
+      setNudge(Math.max(0, REACH - centre) - Math.max(0, centre + REACH - document.documentElement.clientWidth))
+    }
+    setOpen(next)
+  }
   return (
-    <li data-peg={`folder-${kind}`} data-row={row} className={`pocket${open && fans ? ' open' : ''}`}>
+    <li ref={pocket} style={{ '--nudge': `${nudge}px` } as CSSProperties} data-peg={`folder-${kind}`} data-row={row} className={`pocket${open && fans ? ' open' : ''}`}>
       <Folder
         label={`${title} · ${items.length}`}
         color={PAINT[KINDS[kind].group]}
@@ -74,7 +89,7 @@ export function KindFolder({ hanging, row, unfolded, onUnfold }: { hanging: Hang
         zoomOnClick={false}
         intro={false}
         open={open && fans}
-        onOpenChange={fans ? setOpen : onUnfold}
+        onOpenChange={fans ? fan : onUnfold}
         style={{ '--front': front(items.slice(0, SPOTS.length).map(drawing)) } as CSSProperties}
         onItemClick={(_, n) => navigate(`/items/${items[n].id}`, { viewTransition: true })}
       >
