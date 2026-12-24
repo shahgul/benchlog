@@ -1,13 +1,13 @@
 # Bencho
 
-A catalogue of what you own: laptops, phones, PC parts, cameras, chargers, the drawer full of cables and the appliances at home. Each one hangs as a drawing on a painted tool board, with a tag showing its name and main spec.
+A catalogue of everything you own: laptops, phones, PC parts, cameras, chargers, the drawer full of cables and the appliances at home. Each one hangs as a drawing on a painted tool board, with a tag showing its name and main spec.
 
 ## Pages
 
 | Route | What it does |
 | --- | --- |
-| `/` | The board: every item by group, filtered by how you use it; two or more of a kind share a folder (three for laptops, tablets and screens). Three across on a phone, where a folder opens as a sheet |
-| `/recent` | Purchases by year, with spend by month |
+| `/` | The board: every item by group, filtered by how you use it and who has it, with a "Showing …" chip beside the filters; two or more of a kind share a folder (three for laptops, tablets and screens). Three across on a phone, where a folder opens as a sheet |
+| `/recent` | Purchases by year, with spend by month (the chart sits to the right on wide screens) |
 | `/ask` | Search that answers: where something is, what it cost, whether it is covered (also `Ctrl+K` or `/`) |
 | `/items/new` | Type what you bought and the drawing follows, with one-tap answers; "Save and add another" for a batch |
 | `/items/:id` | Item page: facts, notes, photos and invoices |
