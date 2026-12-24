@@ -1,12 +1,12 @@
 # Bencho
 
-A catalogue of everything you own that plugs in: laptops, PC parts, cameras, chargers and the drawer full of cables. Each one hangs as a drawing on a painted tool board, with a tag showing its name and main spec.
+A catalogue of what you own: laptops, phones, PC parts, cameras, chargers, the drawer full of cables and the appliances at home. Each one hangs as a drawing on a painted tool board, with a tag showing its name and main spec.
 
 ## Pages
 
 | Route | What it does |
 | --- | --- |
-| `/` | The board: every item by group, filtered by how you use it; three or more of a kind share a folder |
+| `/` | The board: every item by group, filtered by how you use it; two or more of a kind share a folder (three for laptops, tablets and screens). Three across on a phone, where a folder opens as a sheet |
 | `/recent` | This year's purchases by month, with what they cost |
 | `/ask` | Search that answers: where something is, what it cost, whether it is covered (also `Ctrl+K` or `/`) |
 | `/items/new` | Add an item with a live preview, or "Save and add another" for a batch |
@@ -42,7 +42,7 @@ Agreed with the owner on 2026-12-24. Bencho is for everything they own, not only
 In order:
 
 - [x] Item status: owned, lent, sold, given away, lost, binned, with date, person and sale price. A lent item shows as an empty hook, and the board filters by who has a thing
-- [ ] Boards beyond electronics, one at a time: appliances, furniture, tools, bags and wearables, vehicles, documents. Needs kind, board and drawing separated, a status field (above) and a drawing for game controllers
+- [ ] Boards beyond electronics, one at a time: furniture, tools, bags and wearables, vehicles, documents. Appliances are built: a Home appliances board, with drawings for them and for watches, batteries and game controllers. Kind, board and drawing are still not separate fields: things saved as `box` are recognised by their name (`src/art/drawing.ts`)
 - [ ] Installable PWA with quick capture (photo, name, place; finish later), with compressed photos (files over 4 MB are refused today)
 - [ ] Dates that matter and reminders: warranty, AC service, filters, insurance, PUC, return window; a private calendar feed
 - [ ] Service and repair history per item, with cost and bill

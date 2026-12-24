@@ -26,6 +26,7 @@ Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run
 - `src/art/stickers.ts`: the drawings and the other phone and tablet bodies. The only copy.
 - `src/art/drawing.ts`: which drawing and kind an item hangs as
 - `src/folders.ts`, `src/components/KindFolder.tsx`: when a kind hangs as a folder, and its front
+- `src/components/FolderSheet.tsx`: what a folder holds, on a phone
 - `src/item.ts`: `normalizeItem` and `normalizeData`, used on load and on import. Add new fields there so old data keeps working.
 - `src/store.tsx`: `StoreProvider` and `useStore()`. The whole data set (`{ items, nextTag }`) lives in IndexedDB under key `benchlog-v1`. Attachments are data URLs inside each item (4 MB limit per file). Nothing is written if the saved list cannot be read.
 - `src/sync/`: `protocol.ts` (wire contract, shared with `../server`), `merge.ts` (pure diff and merge), `engine.ts` (one sync round), `auto.ts` (turning on and checking for changes), `SyncPanel.tsx`. IndexedDB stays the working copy.
