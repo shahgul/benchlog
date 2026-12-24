@@ -8,7 +8,7 @@ import Folder from './bits/Folder'
 import { Sticker } from './Sticker'
 
 /** The board's peg shade, as hex: the folder mixes its own shades from it. */
-const PAINT: Record<Group, string> = { computers: '#d9a62f', screens: '#6f9fb4', parts: '#67996f', cameras: '#d07c62', power: '#9a84b4' }
+const PAINT: Record<Group, string> = { computers: '#d9a62f', screens: '#6f9fb4', parts: '#67996f', cameras: '#d07c62', power: '#9a84b4', home: '#c97d94' }
 
 /** Where the stickers sit on a front 166 by 91: centre, box, tilt. The last one lies on top. */
 const SPOTS: [number, number, number, number, number][] = [
@@ -22,12 +22,22 @@ const WIDE_SPOTS: typeof SPOTS = [
   [122, 31, 68, 40, 12],
   [82, 63, 76, 44, -3],
 ]
+/** Two sit side by side, or one above the other when wide. */
+const PAIR: typeof SPOTS = [
+  [52, 47, 62, 68, -10],
+  [114, 47, 62, 68, 9],
+]
+const WIDE_PAIR: typeof SPOTS = [
+  [60, 31, 80, 46, -10],
+  [106, 62, 80, 46, 8],
+]
 const spark = (x: number, y: number, r: number) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0-6Q1-1 6 0Q1 1 0 6Q-1 1-6 0Q-1-1 0-6z" fill="#fffdf8" stroke="#29233a" stroke-width="1.2" stroke-linejoin="round"/>`
 
 /** The folder's front as one CSS image: its own drawings, stuck on like die-cut stickers. */
 function front(arts: DrawingKey[]) {
   const [first, second] = artSize(arts[0])
-  const spots = (first > second ? WIDE_SPOTS : SPOTS).slice(-arts.length)
+  const wide = first > second
+  const spots = arts.length === 2 ? (wide ? WIDE_PAIR : PAIR) : (wide ? WIDE_SPOTS : SPOTS).slice(-arts.length)
   const stickers = arts.map((art, n) => {
     const [x, y, boxW, boxH, tilt] = spots[n]
     const [w, h] = artSize(art)

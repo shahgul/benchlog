@@ -24,9 +24,11 @@ All drawings are in [`app/src/art/stickers.ts`](../../../app/src/art/stickers.ts
 - **New kind** (a thing that is not any existing one): add it to `ART`, give it a kind in `app/src/kinds.ts`, and add the key to `ART_KEYS` in `app/src/sync/protocol.ts` (a test compares them). A new category also goes in `CATEGORIES`, `CATEGORY_NAMES` and `CATEGORY_COLOR`. The server must be deployed before it can save the new key.
 - **Another make of an existing kind** (phones, tablets): add it to `VARIANTS`, same size as the kind, and pick it in `app/src/art/drawing.ts` from brand, name or model. It is never stored, so saved items change at once. Tell makes apart by camera layout, shape and colour, not logos.
 
+**Nothing the owner has should hang as the plain box.** Before calling design work done, look at the live board (or the owner's real item names) for boxes and for kinds that should folder. Sample items hide both.
+
 ## Folders and their stickers
 
-Three or more of a kind hang as one folder, at most four papers each, shared evenly (`app/src/folders.ts`). `box` never folders. Four is the most that stays readable on a phone.
+Two or more of a kind hang as one folder (three for laptops, tablets, monitors and TVs), at most four papers each, shared evenly (`app/src/folders.ts`). All cables are one kind. `box` never folders. Four is the most that stays readable on a phone.
 
 The folder front (`app/src/components/KindFolder.tsx`) carries up to three of its own drawings as die-cut stickers:
 
@@ -46,6 +48,7 @@ Tokens are in `app/src/styles/base.css`.
 | PC parts | `#9cc2a4` | `#6c9b77` |
 | Cameras and audio | `#efb09c` | `#cf8269` |
 | Power and cables | `#cfc0dc` | `#a18cb5` |
+| Home appliances | `#efbccb` | `#cc879d` |
 
 Ink `#29233a`, paper `#fffdf8`, wall `#f3f0ec`. Dark mode dims wall and boards; tags and paper keep dark ink. Headings are Bricolage Grotesque, text is Onest.
 

@@ -11,7 +11,7 @@ import type { Item } from '../types'
 import '../styles/places.css'
 
 const UNFILED = 'Not filed yet'
-const PAINT = ['b-computers', 'b-screens', 'b-parts', 'b-cameras', 'b-power']
+const PAINT = ['b-computers', 'b-screens', 'b-parts', 'b-cameras', 'b-power', 'b-home']
 
 const things = (n: number) => `${n} ${n === 1 ? 'thing' : 'things'}`
 

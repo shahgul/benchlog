@@ -13,6 +13,7 @@
 .b-parts { --b: #9cc2a4; --s: #6c9b77 }
 .b-cameras { --b: #efb09c; --s: #cf8269 }
 .b-power { --b: #cfc0dc; --s: #a18cb5 }
+.b-home { --b: #efbccb; --s: #cc879d }
 /* workshop lights off: the wall goes dark, boards dim, paper tags stay paper */
 :root[data-scheme='dark'] {
   color-scheme: dark;
@@ -24,6 +25,7 @@
 [data-scheme='dark'] .b-parts { --b: #7ba585; --s: #4e7a59 }
 [data-scheme='dark'] .b-cameras { --b: #cf917d; --s: #a3604a }
 [data-scheme='dark'] .b-power { --b: #ac9ebe; --s: #7d6a92 }
+[data-scheme='dark'] .b-home { --b: #cc97a7; --s: #9d6478 }
 /* painted and paper surfaces keep dark ink in both schemes */
 .board, .row, .hero, .answer, .tag, .field input, .field select, .field textarea, .pick, .eg button, .ask input, .control, .floating {
   --ink: #29233a; --soft: #5a5268; color: var(--ink);

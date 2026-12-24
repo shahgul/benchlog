@@ -1,12 +1,35 @@
 import type { Item } from '../types'
 import type { ArtKey, DrawingKey } from './stickers'
 
-type Named = Pick<Item, 'art' | 'name' | 'brand' | 'model'>
+type Named = Pick<Item, 'art' | 'name' | 'brand' | 'model'> & Partial<Pick<Item, 'spec'>>
+
+/** Things saved as the plain box before they had a drawing: the first match names the kind. */
+const BOXED: [RegExp, ArtKey][] = [
+  [/\b(straightener|airstrait)\b/, 'straightener'],
+  [/\bcurler\b/, 'curler'],
+  [/\b(geyser|water heater)\b/, 'geyser'],
+  [/\b(air purifier|purifier)\b/, 'purifier'],
+  [/\b(washing machine|washer)\b/, 'washer'],
+  [/\b(fridge|refrigerator)\b/, 'fridge'],
+  [/\b(ac|air conditioner)\b/, 'ac'],
+  [/\bfan\b/, 'fan'],
+  [/\bwatch\b/, 'watch'],
+  [/\b(eneloop|battery|batteries|rechargeables?|rechargeable cells)\b/, 'battery'],
+  [/\bvacuum\b/, 'vacuum'],
+  [/\begg boiler\b/, 'eggboiler'],
+  [/\b(trimmer|shaver)\b/, 'trimmer'],
+  [/\b(glucometer|glucose)\b/, 'glucometer'],
+  [/\b(gamesir|gamepad|controller)\b/, 'gamepad'],
+]
 
 const words = (i: Named) => `${i.brand} ${i.name} ${i.model}`.toLowerCase()
 
 /** The kind an item hangs as. A TV saved as a monitor, before TVs had their own drawing, counts as a TV. */
 export function kindKey(i: Named): ArtKey {
+  if (i.art === 'box') {
+    const w = `${words(i)} ${(i.spec ?? '').toLowerCase()}`
+    return BOXED.find(([match]) => match.test(w))?.[1] ?? 'box'
+  }
   return i.art === 'monitor' && /\b(tv|television|bravia)\b/.test(words(i)) ? 'tv' : i.art
 }
 
@@ -22,5 +45,9 @@ export function drawing(i: Named): DrawingKey {
     if (/\b(ipad|apple)\b/.test(w)) return 'tablet-apple'
     if (/\b(legion|redmagic|rog|gaming)\b/.test(w)) return 'tablet-gaming'
   }
-  return kindKey(i)
+  if (i.art === 'laptop' && /\b(predator|nitro|legion|rog|tuf|omen|alienware|gaming)\b/.test(w)) return 'laptop-gaming'
+  if (i.art === 'phone' && /\bnokia (105|106|110|130|150|220|225|3310)\b/.test(w)) return 'phone-keypad'
+  const kind = kindKey(i)
+  if (kind === 'geyser' && /\b(instant|[1-5] ?l(itre)?)\b/.test(`${w} ${(i.spec ?? '').toLowerCase()}`)) return 'geyser-instant'
+  return kind
 }
