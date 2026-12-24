@@ -36,17 +36,27 @@ export function kindKey(i: Named): ArtKey {
 /** What to draw: phones and tablets differ by make, so two of them do not look the same. */
 export function drawing(i: Named): DrawingKey {
   const w = words(i)
+  // the colour the owner noted picks between bodies of one model
+  const spec = (i.spec ?? '').toLowerCase()
+  if (i.art === 'earbuds') {
+    if (/\b(airpods|apple)\b/.test(w)) return 'earbuds-apple'
+    if (/\b(galaxy|samsung)\b/.test(w)) return 'earbuds-samsung'
+  }
   if (i.art === 'phone') {
-    if (/\b(iphone|apple)\b/.test(w)) return 'phone-apple'
+    if (/\b(iphone|apple)\b/.test(w)) return /\bpro\b/.test(w) ? 'phone-apple' : 'phone-iphone'
     if (/\b(pixel|google)\b/.test(w)) return 'phone-pixel'
     if (/\b(samsung|galaxy)\b/.test(w)) return 'phone-samsung'
+    if (/\bmoto(rola)? g\d/.test(w)) return 'phone-moto-g'
+    if (/\b(moto|motorola)\b/.test(w)) return 'phone-moto-edge'
+    if (/\brealme\b/.test(w)) return 'phone-realme'
+    if (/\blg\b/.test(w)) return 'phone-lg'
   }
   if (i.art === 'tablet') {
     if (/\b(ipad|apple)\b/.test(w)) return 'tablet-apple'
     if (/\b(legion|redmagic|rog|gaming)\b/.test(w)) return 'tablet-gaming'
   }
   if (i.art === 'laptop' && /\b(predator|nitro|legion|rog|tuf|omen|alienware|gaming)\b/.test(w)) return 'laptop-gaming'
-  if (i.art === 'phone' && /\bnokia (105|106|110|130|150|220|225|3310)\b/.test(w)) return 'phone-keypad'
+  if (i.art === 'phone' && /\bnokia (105|106|110|130|150|220|225|3310)\b/.test(w)) return /\b(purple|violet)\b/.test(spec) ? 'phone-keypad-purple' : 'phone-keypad'
   const kind = kindKey(i)
   if (kind === 'geyser' && /\b(instant|[1-5] ?l(itre)?)\b/.test(`${w} ${(i.spec ?? '').toLowerCase()}`)) return 'geyser-instant'
   return kind

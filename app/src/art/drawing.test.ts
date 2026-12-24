@@ -5,7 +5,7 @@ const item = (art: 'phone' | 'tablet' | 'monitor', name: string, brand = '') => 
 
 describe('drawing', () => {
   it('tells makes of phone and tablet apart', () => {
-    expect(drawing(item('phone', 'iPhone 15'))).toBe('phone-apple')
+    expect(drawing(item('phone', 'iPhone 15'))).toBe('phone-iphone')
     expect(drawing(item('phone', '8a', 'Google'))).toBe('phone-pixel')
     expect(drawing(item('phone', 'Galaxy S23'))).toBe('phone-samsung')
     expect(drawing(item('phone', 'Nord 4', 'OnePlus'))).toBe('phone')
@@ -34,5 +34,18 @@ describe('drawing', () => {
     expect(of('laptop', 'Acer Predator')).toBe('laptop-gaming')
     expect(of('laptop', 'Acer Extensa')).toBe('laptop')
     expect(of('phone', 'Nokia 130 Music')).toBe('phone-keypad')
+  })
+
+  it('gives each phone and pair of earbuds the owner has its own body', () => {
+    const of = (art: 'phone' | 'earbuds', name: string, spec = '') => drawing({ art, name, spec, brand: '', model: '' })
+    expect(of('phone', 'iPhone 15 Pro')).toBe('phone-apple')
+    expect(of('phone', 'Motorola Edge 50 Pro')).toBe('phone-moto-edge')
+    expect(of('phone', 'Moto g54 5G')).toBe('phone-moto-g')
+    expect(of('phone', 'Realme 3 Pro')).toBe('phone-realme')
+    expect(of('phone', 'LG G8X')).toBe('phone-lg')
+    expect(of('phone', 'Nokia 130 Music', 'Purple')).toBe('phone-keypad-purple')
+    expect(of('earbuds', 'Galaxy Buds2')).toBe('earbuds-samsung')
+    expect(of('earbuds', 'AirPods Pro')).toBe('earbuds-apple')
+    expect(of('earbuds', 'boAt Airdopes 131')).toBe('earbuds')
   })
 })
