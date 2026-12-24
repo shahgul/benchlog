@@ -53,16 +53,8 @@ main:focus { outline: none }
 .pocket.open { position: relative; z-index: 3 }
 .hang li.pocket.off { opacity: 0; visibility: hidden }
 @media (max-width: 759px) { .hang li.pocket { grid-column: 1 / -1 } }
-/* the front carries a round sticker of what is inside, over the board's peg holes */
-.hang li.pocket .folder-face-outer {
-  border: 2.5px solid #29233a;
-  background:
-    var(--front) center no-repeat,
-    radial-gradient(circle, #fffdf8 37px, #29233a 38px, #29233a 40px, transparent 41px),
-    radial-gradient(circle, rgb(41 35 58 / 0.22) 2px, transparent 2.6px) 3px 3px / 16px 16px,
-    var(--folder-base);
-}
-.hang li.pocket .folder-face-outer { background-size: 56px 56px, 100% 100%, 16px 16px, auto }
+/* the front carries die-cut stickers of what is inside */
+.hang li.pocket .folder-face-outer { border: 2.5px solid #29233a; background: var(--front) center / contain no-repeat, var(--folder-base) }
 .pocket .folder-back-rim { stroke: #29233a; stroke-width: 2.5px; fill: none }
 .pocket .folder-tab-text { font-family: var(--body); font-weight: 700; color: #29233a }
 .pocket .folder-item { border: 2px solid #29233a }

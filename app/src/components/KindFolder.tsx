@@ -10,10 +10,28 @@ import { Sticker } from './Sticker'
 /** The board's peg shade, as hex: the folder mixes its own shades from it. */
 const PAINT: Record<Group, string> = { computers: '#d9a62f', screens: '#6f9fb4', parts: '#67996f', cameras: '#d07c62', power: '#9a84b4' }
 
-/** A drawing as a CSS image, for the sticker on the folder's front. */
-const picture = (art: DrawingKey) => {
-  const [w, h] = artSize(art)
-  return `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}">${artMarkup(art)}</svg>`)}")`
+/** Where the stickers sit on a front 166 by 91: centre, box, tilt. The last one lies on top. */
+const SPOTS: [number, number, number, number, number][] = [
+  [42, 50, 56, 58, -15],
+  [124, 50, 56, 58, 14],
+  [83, 46, 64, 70, -3],
+]
+const spark = (x: number, y: number, r: number) => `<path transform="translate(${x} ${y}) scale(${r})" d="M0-6Q1-1 6 0Q1 1 0 6Q-1 1-6 0Q-1-1 0-6z" fill="#fffdf8" stroke="#29233a" stroke-width="1.2" stroke-linejoin="round"/>`
+
+/** The folder's front as one CSS image: its own drawings, stuck on like die-cut stickers. */
+function front(arts: DrawingKey[]) {
+  const spots = SPOTS.slice(-arts.length)
+  const stickers = arts.map((art, n) => {
+    const [x, y, boxW, boxH, tilt] = spots[n]
+    const [w, h] = artSize(art)
+    const k = Math.min(boxW / w, boxH / h)
+    // the cut edge: the drawing's own shape, fattened, ink under cream
+    const edge = (name: string, ink: string, width: number) =>
+      `<style>.${name} *{fill:${ink}!important;stroke:${ink}!important;stroke-width:${width / k}px}.${name} .cable{fill:none!important;stroke-width:${(width * 2) / k}px}</style><g class="${name}">${artMarkup(art)}</g>`
+    return `<g transform="translate(${x} ${y}) rotate(${tilt}) scale(${k}) translate(${-w / 2} ${-h / 2})">${edge(`i${n}`, '#29233a', 8)}${edge(`c${n}`, '#fff1cc', 5)}${artMarkup(art)}</g>`
+  })
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 166 91" width="166" height="91">${stickers.join('')}${spark(13, 16, 1)}${spark(153, 80, 0.8)}${spark(148, 13, 0.55)}</svg>`
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
 export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean }) {
@@ -35,7 +53,7 @@ export function KindFolder({ hanging, off }: { hanging: Hanging; off: boolean })
         zoomOnClick={false}
         intro={false}
         onOpenChange={setOpen}
-        style={{ '--front': picture(drawing(items[0])) } as CSSProperties}
+        style={{ '--front': front(items.slice(0, SPOTS.length).map(drawing)) } as CSSProperties}
         onItemClick={(_, n) => navigate(`/items/${items[n].id}`, { viewTransition: true })}
       >
         {items.map((i) => (
