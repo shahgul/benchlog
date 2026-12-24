@@ -115,16 +115,18 @@ main:focus { outline: none }
   .tabs { position: static; isolation: isolate; background: none; padding: 0; display: flex; gap: 4px }
   .tabs a { flex-direction: row; gap: 8px; color: var(--ink); padding: 0 14px; min-height: 46px; font-size: 17px }
   .tabs a:not([aria-current]):hover, .lamp:hover { background: var(--hover) }
-  .tabs kbd { display: inline; font: 14px var(--body); border: 1.5px solid currentColor; border-radius: 5px; padding: 1px 6px }
+  .tabs kbd { display: inline; white-space: nowrap; font: 14px var(--body); border: 1.5px solid currentColor; border-radius: 5px; padding: 1px 6px }
   .tabs a:focus-visible { outline-color: var(--ring); outline-offset: 2px }
   .boards { gap: 24px }
   .hang { grid-template-columns: repeat(auto-fill, minmax(56px, 1fr)); padding: 28px 18px 8px; column-gap: 16px }
   .panels { grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 24px }
 }
-/* six inline links only have room for words until the window is wide */
-@media (min-width: 760px) and (max-width: 1019px) {
-  .tabs a { padding: 0 9px; font-size: 16px }
-  .tabs svg, .tabs kbd { display: none }
+/* until the window is wide, six links only fit with each icon above its word */
+@media (min-width: 760px) and (max-width: 1099px) {
+  .tabs { gap: 2px }
+  .tabs a { flex-direction: column; justify-content: center; gap: 2px; min-width: 58px; min-height: 54px; padding: 0 6px; font-size: 13.5px }
+  .tabs svg { width: 22px; height: 22px }
+  .tabs kbd { display: none }
 }
 @media (max-width: 420px) { .tabs a { font-size: 12.5px } }
 @media (max-width: 1000px) { .w2 .spec { padding: 4px 5px } }
