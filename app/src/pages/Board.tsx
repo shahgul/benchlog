@@ -107,46 +107,53 @@ export default function Board() {
           .
         </p>
       )}
-      <div className="pick" role="group" aria-label="Show by how it is used">
-        {([['all', 'All'], ...USES] as const)
-          .filter(([use]) => use === 'all' || use === filter || items.some((i) => i.use === use))
-          .map(([use, label]) => (
-          <button key={use} type="button" aria-pressed={filter === use} onClick={() => pick(use)}>
-            {filter === use && <motion.span layoutId="picked" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-            {label} <span className="num">{use === 'all' ? items.length : items.filter((i) => i.use === use).length}</span>
-          </button>
-        ))}
-      </div>
-      {holders.length > 0 && (
-        <div className="pick" role="group" aria-label="Show by who has it">
-          {[null, '', ...holders]
-            .filter((name) => name !== '' || picked === '' || items.some((i) => !i.person.trim()))
-            .map((name) => (
-            <button key={name ?? '*'} type="button" aria-pressed={picked === name} onClick={() => pickWho(name)}>
-              {picked === name && <motion.span layoutId="holder" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
-              {name === null ? 'Anyone' : name || 'With me'} <span className="num">{name === null ? items.length : items.filter((i) => samePerson(i.person, name)).length}</span>
-            </button>
-          ))}
+      <div className="filters">
+        <div className="ribbons">
+          <div className="pick" role="group" aria-label="Show by how it is used">
+            {([['all', 'All'], ...USES] as const)
+              .filter(([use]) => use === 'all' || use === filter || items.some((i) => i.use === use))
+              .map(([use, label]) => (
+              <button key={use} type="button" aria-pressed={filter === use} onClick={() => pick(use)}>
+                {filter === use && <motion.span layoutId="picked" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                {label} <span className="num">{use === 'all' ? items.length : items.filter((i) => i.use === use).length}</span>
+              </button>
+            ))}
+          </div>
+          {holders.length > 0 && (
+            <div className="pick" role="group" aria-label="Show by who has it">
+              {[null, '', ...holders]
+                .filter((name) => name !== '' || picked === '' || items.some((i) => !i.person.trim()))
+                .map((name) => (
+                <button key={name ?? '*'} type="button" aria-pressed={picked === name} onClick={() => pickWho(name)}>
+                  {picked === name && <motion.span layoutId="holder" className="pill" transition={{ type: 'spring', stiffness: 420, damping: 34 }} />}
+                  {name === null ? 'Anyone' : name || 'With me'} <span className="num">{name === null ? items.length : items.filter((i) => samePerson(i.person, name)).length}</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
-      )}
-      <div className="said" aria-live="polite">
-        {filtering && (
-          <p className="showing">
-            <span>
-              Showing <b>{narrowedTo}</b> · <b className="num">{left.length}</b> of {items.length}
-            </span>
-            <button
-              type="button"
-              onClick={() => {
-                pick('all')
-                pickWho(null)
-              }}
-            >
-              <span aria-hidden="true">✕</span> Clear
-            </button>
-          </p>
-        )}
+        {/* beside the filters, so the board does not jump when it appears */}
+        <div className="said" aria-live="polite">
+          {filtering && (
+            <p className="showing">
+              <span>
+                Showing <b>{narrowedTo}</b> · <b className="num">{left.length}</b> of {items.length}
+              </span>
+              <button
+                type="button"
+                aria-label="Clear the filter"
+                onClick={() => {
+                  pick('all')
+                  pickWho(null)
+                }}
+              >
+                <span aria-hidden="true">✕</span> <span className="word">Clear</span>
+              </button>
+            </p>
+          )}
+        </div>
       </div>
+      {filtering && !left.length && <p className="lead">Nothing matches both. Clear the filter to see everything.</p>}
       <div className={`boards${arrive ? ' arrive' : ''}`}>
         {GROUPS.map(([group, title]) => {
           const hanging = left.filter((i) => KINDS[kindKey(i)].group === group)

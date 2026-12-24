@@ -57,39 +57,44 @@ export default function Recent() {
         </p>
       ) : (
         <>
-          <div className="pick" role="group" aria-label="Year">
-            {years.map((y) => (
-              <button
-                key={y}
-                type="button"
-                className={y === year ? 'on' : ''}
-                aria-pressed={y === year}
-                onClick={() => {
-                  setPicked(y)
-                  setMonth(null)
-                }}
-              >
-                {y}
-              </button>
-            ))}
+          {/* the year and its total on the left, what each month cost on the right */}
+          <div className="recent-top">
+            <div>
+              <div className="pick" role="group" aria-label="Year">
+                {years.map((y) => (
+                  <button
+                    key={y}
+                    type="button"
+                    className={y === year ? 'on' : ''}
+                    aria-pressed={y === year}
+                    onClick={() => {
+                      setPicked(y)
+                      setMonth(null)
+                    }}
+                  >
+                    {y}
+                  </button>
+                ))}
+              </div>
+              <p className="lead" aria-live="polite">
+                {things(shown.length)} bought in {month === null ? year : `${monthName(month)} ${year}`}. Spent: {totalText(shown)}.
+              </p>
+            </div>
+            <div className="spend" role="group" aria-label={priced ? `Spend by month in ${year}` : `Things bought by month in ${year}`}>
+              {months.map((bought, m) => (
+                <button
+                  key={m}
+                  type="button"
+                  aria-pressed={month === m}
+                  aria-label={`${monthName(m)}: ${things(bought.length)}${bought.length ? `, ${totalText(bought)}` : ''}`}
+                  onClick={() => setMonth(month === m || !bought.length ? null : m)}
+                >
+                  <span className="bar" style={{ height: `${bought.length ? Math.max(8, (height(bought) / tallest) * 100) : 0}%` }} />
+                  <span aria-hidden="true">{monthName(m).slice(0, 1)}</span>
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="spend" role="group" aria-label={priced ? `Spend by month in ${year}` : `Things bought by month in ${year}`}>
-            {months.map((bought, m) => (
-              <button
-                key={m}
-                type="button"
-                aria-pressed={month === m}
-                aria-label={`${monthName(m)}: ${things(bought.length)}${bought.length ? `, ${totalText(bought)}` : ''}`}
-                onClick={() => setMonth(month === m || !bought.length ? null : m)}
-              >
-                <span className="bar" style={{ height: `${bought.length ? Math.max(8, (height(bought) / tallest) * 100) : 0}%` }} />
-                <span aria-hidden="true">{monthName(m).slice(0, 1)}</span>
-              </button>
-            ))}
-          </div>
-          <p className="lead" aria-live="polite">
-            {things(shown.length)} bought in {month === null ? year : `${monthName(month)} ${year}`}. Spent: {totalText(shown)}.
-          </p>
           <ul className="bench">
             {shown.map((i) => {
               const k = KINDS[kindKey(i)]
