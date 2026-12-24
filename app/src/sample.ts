@@ -9,7 +9,7 @@ const iso = (monthsAgo: number, extraDays = 0) => {
   return d.toISOString().slice(0, 10)
 }
 
-const base = { noWarranty: false, status: 'owned' as const, person: '', statusDate: '', salePrice: null, serial: '', notes: '', attachments: [], quantity: 1, location: '', store: '' }
+const base = { pos: 0, noWarranty: false, status: 'owned' as const, person: '', statusDate: '', salePrice: null, serial: '', notes: '', attachments: [], quantity: 1, location: '', store: '' }
 
 export const sampleItems = (): Draft[] => [
   { ...base, name: 'Work laptop', spec: '14 in, 16 GB', art: 'laptop', use: 'use', category: 'Laptop', brand: 'Lenovo', model: 'ThinkPad T14', serial: 'PF3K91LX', purchaseDate: iso(10), price: 92000, store: 'Croma', warrantyMonths: 36, location: 'Desk' },

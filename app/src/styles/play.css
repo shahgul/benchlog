@@ -1,0 +1,30 @@
+/* Play on the board: a held drawing comes off its hook, swings, and hangs where it is dropped. */
+[data-peg] { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none }
+/* the individual translate, scale and rotate properties, so the page-opening animations still compose */
+[data-peg].lifted { position: relative; z-index: 20; scale: 1.08; cursor: grabbing; transition: scale 0.18s cubic-bezier(0.3, 1.8, 0.5, 1) }
+[data-peg].settling { position: relative; z-index: 19; transition: translate 0.42s cubic-bezier(0.3, 1.35, 0.4, 1), scale 0.3s }
+.lifted .art, .lifted .folder-root { rotate: var(--swing, 0deg); transform-origin: 50% 0; filter: drop-shadow(0 16px 10px rgb(20 16 32 / 0.35)) }
+.lifted .art .sil { visibility: hidden }
+.lifted .tag { rotate: calc(var(--swing, 0deg) * 1.7) }
+.settling .art, .settling .folder-root, .settling .tag { transition: rotate 0.5s cubic-bezier(0.3, 2.2, 0.4, 1) }
+/* where it will land */
+[data-peg].drop { outline: 3px dashed #29233a; outline-offset: 2px; border-radius: 12px }
+
+/* what a folder let out, hung on the board beside it */
+.thing.unfolded { border-radius: 12px; background-color: rgb(255 253 248 / 0.5) }
+.thing.unfolded .art, .thing.unfolded .tag { animation: hang-up 0.45s calc(var(--i) * 45ms) cubic-bezier(0.3, 1.4, 0.5, 1) both }
+
+/* the quick look */
+.peek > div { padding-top: 14px }
+.peek-art { display: grid; place-items: center; height: 170px; padding: 18px; border: 2.5px solid #29233a; border-radius: 12px; background-color: var(--b) }
+.peek-art svg { width: 100%; height: 134px }
+.sheet.peek header { position: static; align-items: flex-start }
+.peek dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+.peek dt { font-size: 14px; color: #5a5268 }
+.peek dd { margin: 0; font-weight: 700 }
+.peek .actions { margin-top: 16px }
+.peek .step { margin-top: 10px }
+.peek .step .btn { flex: 1 }
+.peek .lend { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 10px; margin-top: 16px }
+.peek .lend label { flex: 1; display: grid; gap: 5px; font-weight: 700 }
+.peek .lend input { width: 100%; min-height: 48px; padding: 0 12px; border: 2.5px solid #29233a; border-radius: 10px; background: #fffdf8 }

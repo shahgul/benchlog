@@ -5,6 +5,7 @@ import type { Item } from './types'
 /** Two of a kind share a folder. Up to four fan out as papers; a fuller folder opens as a list. */
 export const FOLDER_FROM = 2
 export const FOLDER_FAN = 4
+export const fansOut = (count: number) => count <= FOLDER_FAN
 
 /** Big things differ too much to hide two of them away: they need three. */
 const BIG: ArtKey[] = ['laptop', 'tablet', 'monitor', 'tv']

@@ -11,7 +11,7 @@ const make = (over: Partial<Item>): Item => {
   return {
     id: over.name ?? String(tag), tag, name: 'Thing', spec: '', art: 'box', use: 'use', category: 'Other',
     brand: '', model: '', serial: '', quantity: 1, purchaseDate: '', price: null, store: '',
-    warrantyMonths: 0, noWarranty: false, location: '', status: 'owned', person: '', statusDate: '', salePrice: null, notes: '', attachments: [], createdAt: tag, ...over,
+    warrantyMonths: 0, noWarranty: false, location: '', status: 'owned', person: '', statusDate: '', salePrice: null, notes: '', attachments: [], createdAt: tag, pos: 0, ...over,
   }
 }
 

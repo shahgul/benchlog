@@ -26,7 +26,7 @@ Vite, React 19, TypeScript, react-router-dom (data router, so navigation can run
 - `src/art/stickers.ts`: the drawings and the other phone and tablet bodies. The only copy.
 - `src/art/drawing.ts`: which drawing and kind an item hangs as
 - `src/folders.ts`, `src/components/KindFolder.tsx`: when a kind hangs as a folder, and its front
-- `src/components/FolderSheet.tsx`: what a folder holds, on a phone
+- `src/components/usePegs.ts`: hold, drag, swing and drop on the board. `src/order.ts`: where a moved item hangs (`pos`, synced). `src/components/Peek.tsx`: the quick look
 - `src/components/KindPicker.tsx`: the drawing picker on the item form. `guessArt` in `art/drawing.ts` picks one from the typed name
 - `src/components/WarrantyQueue.tsx`: the one-tap warranty questions on Timeline. "No warranty" is stored as `noWarranty`
 - `src/item.ts`: `normalizeItem` and `normalizeData`, used on load and on import. Add new fields there so old data keeps working.
@@ -64,11 +64,16 @@ The approved design is [`mockups/toolboard.html`](mockups/toolboard.html), a sta
 
 ## Owner decision, 2026-12-24: folders and drawings
 
-- Two or more of a kind (three for laptops, tablets and screens) hang as one folder (React Bits `Folder`, `components/bits/`), one folder per kind (`folders.ts`); up to four fan out, more open as a list.
+- Two or more of a kind (three for laptops, tablets and screens) hang as one folder (React Bits `Folder`, `components/bits/`), one folder per kind (`folders.ts`); up to four fan out; more unfold onto their board (owner, 2026-12-24: no pop-up list).
 - TVs and monitors are different kinds with different drawings. Phones and tablets differ by make (`art/drawing.ts`, never stored).
 - Tags fit their text; they do not stretch to their neighbours.
 - Filtering the board hides what does not match, and shows a "Showing …, Clear" chip beside the filters, so the board does not move when it appears. Filters that match nothing have no button. No faded outlines and no explanatory sentence.
-- The owner mostly uses a phone. There the board is three across with drawings at one height, and a folder opens as a bottom sheet (`FolderSheet.tsx`); wide screens fan the papers out.
+- The owner mostly uses a phone. There the board is three across with drawings at one height, and a folder unfolds onto its board; wide screens fan up to four papers out.
+
+## Owner decision, 2026-12-24: play on the board
+
+- Hold a drawing or folder to lift it: it swings while dragged and hangs where dropped, within its own board. Held still and let go, a drawing shows a quick look with lend and move controls; a folder opens. A swipe still scrolls, and a tap still opens.
+- Keyboard: Space on a drawing opens the quick look, which has Move earlier and Move later.
 
 ## Gotchas already hit
 

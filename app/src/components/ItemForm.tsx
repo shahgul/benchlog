@@ -35,6 +35,7 @@ export const blankDraft = (): Draft => ({
   store: '',
   warrantyMonths: 0,
   noWarranty: false,
+  pos: 0,
   location: '',
   status: 'owned',
   person: '',

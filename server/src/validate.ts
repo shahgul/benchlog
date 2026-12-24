@@ -104,6 +104,7 @@ const FIELDS: { [K in keyof ItemFields]: Check<ItemFields[K]> } = {
   notes: text(20_000),
   attachments,
   createdAt: integer(0, 8_640_000_000_000_000),
+  pos: integer(0, Number.MAX_SAFE_INTEGER),
 }
 
 export const FIELD_NAMES = Object.keys(FIELDS) as (keyof ItemFields)[]

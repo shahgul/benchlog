@@ -34,6 +34,7 @@ it('creates an item with defaults', async () => {
     store: '',
     warrantyMonths: 0,
     noWarranty: false,
+    pos: 0,
     location: '',
     notes: '',
     attachments: [],

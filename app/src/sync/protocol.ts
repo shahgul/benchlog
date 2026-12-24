@@ -47,10 +47,12 @@ export interface ItemFields {
   notes: string
   attachments: WireAttachment[]
   createdAt: number
+  /** Where it was dragged to on its board, or 0. */
+  pos: number
 }
 
 /** Fields added after items were first stored. Data without them means these. */
-export const ADDED_FIELDS = { status: 'owned', person: '', statusDate: '', salePrice: null, noWarranty: false } satisfies Partial<ItemFields>
+export const ADDED_FIELDS = { status: 'owned', person: '', statusDate: '', salePrice: null, noWarranty: false, pos: 0 } satisfies Partial<ItemFields>
 
 export interface WireItem {
   id: string

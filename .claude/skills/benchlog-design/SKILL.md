@@ -41,7 +41,7 @@ Lenses differ by form and maker: a zoom (two focal lengths) is long with two rub
 
 ## Folders and their stickers
 
-Two or more of a kind hang as one folder (three for laptops, tablets, monitors and TVs), one folder per kind (`app/src/folders.ts`). Up to four fan out as papers; a fuller folder opens as a list. All cables are one kind. `box` never folders. 
+Two or more of a kind hang as one folder (three for laptops, tablets, monitors and TVs), one folder per kind (`app/src/folders.ts`). Up to four fan out as papers on a wide screen; otherwise the folder unfolds onto its board. All cables are one kind. `box` never folders. 
 
 The folder front (`app/src/components/KindFolder.tsx`) carries up to three of its own drawings as die-cut stickers:
 
@@ -52,7 +52,7 @@ The folder front (`app/src/components/KindFolder.tsx`) carries up to three of it
 
 ## Phone first
 
-The owner mostly opens Bencho on a phone, so judge every change there first. Below 760 px the board and Places are three across, drawings share one height, and folders open as a bottom sheet instead of fanning out. Do not add anything that takes a whole row for one thing. On wide screens keep clear space between neighbours without leaving it sparse.
+The owner mostly opens Bencho on a phone, so judge every change there first. Below 760 px the board and Places are three across, drawings share one height, and folders unfold onto the board instead of fanning out. Do not add anything that takes a whole row for one thing. On wide screens keep clear space between neighbours without leaving it sparse.
 
 ## Colour and type
 

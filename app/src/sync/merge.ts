@@ -64,6 +64,7 @@ export function toFields(i: Item, hashes: Hashes): ItemFields {
     // A file that has not been hashed yet is new, so it must compare as different.
     attachments: i.attachments.map((a) => wireAttachment({ ...a, ...(hashes.get(a.data) ?? { hash: '', size: -1 }) })),
     createdAt: i.createdAt,
+    pos: Math.max(0, Math.round(i.pos)),
   }
 }
 

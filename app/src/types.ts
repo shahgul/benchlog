@@ -90,6 +90,8 @@ export interface Item {
   notes: string
   attachments: Attachment[]
   createdAt: number
+  /** Where it was dragged to on its board. 0 hangs it in the order it was added. */
+  pos: number
 }
 
 export type Draft = Omit<Item, 'id' | 'tag' | 'createdAt'> & Partial<Pick<Item, 'id' | 'tag' | 'createdAt'>>

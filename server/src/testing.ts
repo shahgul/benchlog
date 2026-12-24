@@ -73,6 +73,7 @@ export const fields = (over: Partial<ItemFields> = {}): ItemFields => ({
   price: 1234.5,
   store: '',
   warrantyMonths: 12,
+  pos: 0,
   location: 'Desk',
   status: 'owned',
   person: '',

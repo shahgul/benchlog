@@ -40,6 +40,7 @@ export function normalizeItem(raw: unknown): Item {
     notes: text(raw.notes),
     attachments: Array.isArray(raw.attachments) ? raw.attachments.filter(isAttachment) : [],
     createdAt: count(raw.createdAt, 0),
+    pos: count(raw.pos, 0),
   }
 }
 

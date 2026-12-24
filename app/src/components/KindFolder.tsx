@@ -1,9 +1,9 @@
-import { useState, useSyncExternalStore, type CSSProperties } from 'react'
-import { FolderSheet } from './FolderSheet'
+import { useState, type CSSProperties } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { drawing } from '../art/drawing'
 import { artMarkup, artSize, type DrawingKey } from '../art/stickers'
-import { FOLDER_FAN, plural, type Hanging } from '../folders'
+import { FOLDER_FAN, fansOut, plural, type Hanging } from '../folders'
+import { useWide } from '../hooks'
 import { KINDS, type Group } from '../kinds'
 import Folder from './bits/Folder'
 import { Sticker, Tag } from './Sticker'
@@ -52,23 +52,16 @@ function front(arts: DrawingKey[]) {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`
 }
 
-/** A phone has no room to fan papers out: the folder is small there and opens as a sheet. */
-const roomy = window.matchMedia('(min-width: 760px)')
-const onResize = (changed: () => void) => {
-  roomy.addEventListener('change', changed)
-  return () => roomy.removeEventListener('change', changed)
-}
-
-export function KindFolder({ hanging }: { hanging: Hanging }) {
+/** Papers fan out only where there is room and they stay readable. Otherwise the board unfolds them. */
+export function KindFolder({ hanging, row, unfolded, onUnfold }: { hanging: Hanging; row: string; unfolded: boolean; onUnfold: () => void }) {
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
-  const wide = useSyncExternalStore(onResize, () => roomy.matches)
+  const wide = useWide()
   const { kind, items } = hanging
   const title = plural(kind, KINDS[kind].label)
-  // papers fan out only where there is room and they stay readable
-  const fans = wide && items.length <= FOLDER_FAN
+  const fans = wide && fansOut(items.length)
   return (
-    <li className={`pocket${open && fans ? ' open' : ''}`}>
+    <li data-peg={`folder-${kind}`} data-row={row} className={`pocket${open && fans ? ' open' : ''}`}>
       <Folder
         label={`${title} · ${items.length}`}
         color={PAINT[KINDS[kind].group]}
@@ -81,7 +74,7 @@ export function KindFolder({ hanging }: { hanging: Hanging }) {
         zoomOnClick={false}
         intro={false}
         open={open && fans}
-        onOpenChange={setOpen}
+        onOpenChange={fans ? setOpen : onUnfold}
         style={{ '--front': front(items.slice(0, SPOTS.length).map(drawing)) } as CSSProperties}
         onItemClick={(_, n) => navigate(`/items/${items[n].id}`, { viewTransition: true })}
       >
@@ -93,8 +86,7 @@ export function KindFolder({ hanging }: { hanging: Hanging }) {
           </span>
         ))}
       </Folder>
-      <Tag item={{ name: title, spec: `${items.length} ${items.length === 1 ? 'item' : 'items'}` }} />
-      {open && !fans && <FolderSheet title={title} group={KINDS[kind].group} items={items} onClose={() => setOpen(false)} />}
+      <Tag item={{ name: title, spec: unfolded && !fans ? 'Put them back' : `${items.length} ${items.length === 1 ? 'item' : 'items'}` }} />
     </li>
   )
 }

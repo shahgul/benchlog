@@ -1,16 +1,20 @@
 import { drawing, kindKey } from '../art/drawing'
 import { motion } from 'motion/react'
-import { useEffect, useState, type CSSProperties } from 'react'
+import { flushSync } from 'react-dom'
+import { Fragment, useEffect, useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import CountUp from '../components/bits/CountUp'
 import { Hung, Sticker, Tag } from '../components/Sticker'
 import { day } from '../format'
-import { usePageTitle } from '../hooks'
+import { usePageTitle, useWide } from '../hooks'
 import { GROUPS, KINDS } from '../kinds'
 import { sampleItems } from '../sample'
 import { useStore } from '../store'
 import { KindFolder } from '../components/KindFolder'
-import { hangings } from '../folders'
+import { Peek } from '../components/Peek'
+import { glide, usePegs } from '../components/usePegs'
+import { byPlace, rearrange } from '../order'
+import { fansOut, hangings } from '../folders'
 import { holding, isGone, people, samePerson } from '../holding'
 import { ItemRow } from '../components/ItemRow'
 import { USES, type Item, type Use } from '../types'
@@ -19,6 +23,8 @@ type Filter = Use | 'all'
 
 // Kept while the app is open, so coming back from an item shows the same board.
 let lastFilter: Filter = 'all'
+// the folders lying unfolded on their boards
+let lastUnfolded: string[] = []
 // null shows everyone's, '' only what you have yourself
 let lastWho: string | null = null
 // the drawings drop onto their pegs once, when the app is first opened
@@ -31,7 +37,7 @@ const called = (i: Item) => (i.art === 'box' ? i.name : KINDS[kindKey(i)].label.
 
 export default function Board() {
   usePageTitle('The board')
-  const { data, ready, error, addMany } = useStore()
+  const { data, ready, error, addMany, save } = useStore()
   const [filter, setFilter] = useState<Filter>(lastFilter)
   const [who, setWho] = useState(lastWho)
   useEffect(() => {
@@ -44,9 +50,31 @@ export default function Board() {
     if (shown) arrived = true
   }, [shown])
 
+  const [unfolded, setUnfolded] = useState(lastUnfolded)
+  useEffect(() => {
+    lastUnfolded = unfolded
+  }, [unfolded])
+  const wide = useWide()
+  const [peeking, setPeeking] = useState<string | null>(null)
+  // what hangs on each board right now, by peg, so a drop knows what it moved
+  const hung: { peg: string; items: Item[] }[][] = []
+  const shift = (peg: string, to: (at: number, row: { peg: string }[]) => number) => {
+    const row = hung.find((r) => r.some((h) => h.peg === peg))
+    if (!row) return
+    const from = row.findIndex((h) => h.peg === peg)
+    const changed = rearrange(row.map((h) => h.items), from, to(from, row))
+    if (changed.length) glide(() => flushSync(() => changed.forEach(save)))
+    setArrive(false)
+  }
+  const boards = usePegs({
+    peek: setPeeking,
+    move: (peg, onto) => shift(peg, (_, row) => row.findIndex((h) => h.peg === onto)),
+  })
+
   if (!ready) return null
-  const all = [...data.items].sort((a, b) => a.tag - b.tag)
+  const all = [...data.items].sort(byPlace)
   const items = all.filter((i) => !isGone(i))
+  const peeked = items.find((i) => i.id === peeking)
   const gone = all.filter(isGone)
 
   if (!all.length) {
@@ -154,13 +182,28 @@ export default function Board() {
         </div>
       </div>
       {filtering && !left.length && <p className="lead">Nothing matches both. Clear the filter to see everything.</p>}
-      <div className={`boards${arrive ? ' arrive' : ''}`}>
+      <div ref={boards} className={`boards${arrive ? ' arrive' : ''}`}>
         {GROUPS.map(([group, title]) => {
           const hanging = left.filter((i) => KINDS[kindKey(i)].group === group)
           if (!hanging.length) return null
           // a board takes width in proportion to what hangs on it
           const pegs = hangings(hanging)
           const columns = pegs.reduce((n, h) => n + (h.folder ? 4 : KINDS[h.kind].span), 0)
+          hung.push(pegs.map((h) => ({ peg: h.folder ? `folder-${h.kind}` : h.items[0].id, items: h.items })))
+          const hangOne = (i: Item, n: number, row: string, out = false) => {
+            const kind = kindKey(i)
+            return (
+              <li key={i.id}>
+                <Link data-peg={i.id} data-row={row} className={`thing w${KINDS[kind].span}${i.status === 'lent' ? ' away' : ''}${out ? ' unfolded' : ''}`} to={`/items/${i.id}`} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
+                  <span className="sr">
+                    {KINDS[kind].label}{i.status === 'lent' && `, ${holding(i)}`}:{' '}
+                  </span>
+                  <Hung art={drawing(i)} id={i.id} />
+                  <Tag item={i} />
+                </Link>
+              </li>
+            )
+          }
           return (
             <section key={group} className={`board b-${group}`} style={{ '--n': columns } as CSSProperties} aria-labelledby={`g-${group}`}>
               <header>
@@ -169,18 +212,15 @@ export default function Board() {
               </header>
               <ul className="hang holes">
                 {pegs.map((h, n) => {
-                  const [i] = h.items
-                  if (h.folder) return <KindFolder key={`${h.kind}-${filter}-${picked}`} hanging={h} />
+                  if (!h.folder) return hangOne(h.items[0], n, group)
+                  const out = unfolded.includes(h.kind) && !(wide && fansOut(h.items.length))
+                  // what has been unfolded is rearranged among itself
+                  if (out) hung.push(h.items.map((i) => ({ peg: i.id, items: [i] })))
                   return (
-                    <li key={i.id}>
-                      <Link className={`thing w${KINDS[h.kind].span}${i.status === 'lent' ? ' away' : ''}`} to={`/items/${i.id}`} viewTransition style={{ '--i': Math.min(n, 14) } as CSSProperties}>
-                        <span className="sr">
-                          {KINDS[h.kind].label}{i.status === 'lent' && `, ${holding(i)}`}:{' '}
-                        </span>
-                        <Hung art={drawing(i)} id={i.id} />
-                        <Tag item={i} />
-                      </Link>
-                    </li>
+                    <Fragment key={`${h.kind}-${filter}-${picked}`}>
+                      <KindFolder hanging={h} row={group} unfolded={out} onUnfold={() => setUnfolded((u) => (u.includes(h.kind) ? u.filter((k) => k !== h.kind) : [...u, h.kind]))} />
+                      {out && h.items.map((i, m) => hangOne(i, m, `folder-${h.kind}`, true))}
+                    </Fragment>
                   )
                 })}
               </ul>
@@ -188,6 +228,7 @@ export default function Board() {
           )
         })}
       </div>
+      {peeked && <Peek key={peeked.id} item={peeked} onClose={() => setPeeking(null)} onSave={save} onStep={(by) => shift(peeked.id, (at, row) => Math.max(0, Math.min(row.length - 1, at + by)))} />}
       {gone.length > 0 && (
         <details className="sec gone">
           <summary>

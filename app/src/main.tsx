@@ -11,6 +11,7 @@ import './styles/shell.css'
 import './styles/item.css'
 import './styles/search.css'
 import './styles/motion.css'
+import './styles/play.css'
 import { router } from './App'
 import { StoreProvider } from './store'
 
